@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>예임교회학교 달란트 통합시스템</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Jua & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QR Code Generator (qrcodejs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- QR Code Camera Scanner (html5-qrcode) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            display: ['"Jua"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFDF8;
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tap-btn {
+      transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s, box-shadow 0.15s;
+    }
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes popBounce {
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popBounce 0.22s ease-out forwards;
+    }
+    @keyframes coinSpin {
+      0% { transform: rotateY(0deg) scale(0.8); }
+      50% { transform: rotateY(180deg) scale(1.15); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+    .animate-coin {
+      animation: coinSpin 0.65s ease-out;
+    }
+
+    /* QR 스캐너 비디오 뷰어 스타일 보정 */
+    #qr-reader video {
+      border-radius: 1rem !important;
+      object-fit: cover !important;
+    }
+    #qr-reader__scan_region {
+      background: transparent !important;
+    }
+
+    /* ========================================== */
+    /* A4 용지 일괄 인쇄 전용 스타일 (@media print) */
+    /* ========================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      /* 인쇄 시 불필요한 모든 UI 숨김 */
+      header, nav, #view-earn, #view-pos, #view-kiosk, #view-rank, .no-print, #toastContainer, .modal-backdrop {
+        display: none !important;
+      }
+      #view-qr {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      /* A4 1장에 2열 x 4행 = 8장 카드 규격 그리드 */
+      #qrCardsGrid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 4mm !important;
+        width: 100% !important;
+      }
+      .qr-pass-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        height: 66mm !important;
+        border: 1.5px dashed #94A3B8 !important;
+        box-shadow: none !important;
+        border-radius: 10px !important;
+        padding: 3mm !important;
+        margin: 0 !important;
+      }
+      .qr-pass-actions {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24 select-none">
+
+  <!-- ========================================== -->
+  <!-- 상단 통합 헤더                             -->
+  <!-- ========================================== -->
+  <header id="mainHeader" class="sticky top-0 z-30 bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 text-white shadow-md rounded-b-3xl transition-all">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 bg-white text-amber-500 rounded-2xl flex items-center justify-center shadow-sm text-xl shrink-0">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 id="headerTitle" class="font-jua text-lg sm:text-xl tracking-wide leading-none">예임교회학교 달란트 통합시스템</h1>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-black/20 backdrop-blur-xs px-2 py-0.5 rounded-full">
+                <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"></span>
+                <span id="syncText">동기화 중</span>
+              </span>
+            </div>
+            <p id="headerSubtitle" class="text-[11px] text-white/90 mt-0.5">적립 관리 · QR 시장 POS · 자유이용권 · 순위통계</p>
+          </div>
+        </div>
+
+        <!-- 교사 설정 & 효과음 토글 -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleSound()" title="효과음 켜기/끄기" class="tap-btn w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm">
+            <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+          </button>
+          <button onclick="openTeacherModal()" class="tap-btn bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+            <i class="fa-solid fa-user-check"></i>
+            <span id="teacherLabel">선생님</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- 상단 5단 통합 네비게이션 바                -->
+  <!-- ========================================== -->
+  <nav class="sticky top-[62px] z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 px-1">
+      <button onclick="switchMainTab('earn')" id="nav-earn" class="flex flex-col items-center justify-center gap-0.5 text-emerald-600 font-bold">
+        <div id="nav-icon-earn" class="w-9 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-coins"></i>
+        </div>
+        <span class="text-[10px] sm:text-[11px] tracking-tighter">1.적립·관리</span>
+      </button>
+
+      <button onclick="switchMainTab('pos')" id="nav-pos" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <div id="nav-icon-pos" class="w-9 h-6 rounded-full flex items-center justify-center text-xs">
+          <i class="fa-solid fa-cash-register"></i>
+        </div>
+        <span class="text-[10px] sm:text-[11px] tracking-tighter">2.QR결제 POS</span>
+      </button>
+
+      <button onclick="switchMainTab('qr')" id="nav-qr" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <div id="nav-icon-qr" class="w-9 h-6 rounded-full flex items-center justify-center text-xs">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <span class="text-[10px] sm:text-[11px] tracking-tighter">3.QR카드·인쇄</span>
+      </button>
+
+      <button onclick="switchMainTab('kiosk')" id="nav-kiosk" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <div id="nav-icon-kiosk" class="w-9 h-6 rounded-full flex items-center justify-center text-xs">
+          <i class="fa-solid fa-magnifying-glass-dollar"></i>
+        </div>
+        <span class="text-[10px] sm:text-[11px] tracking-tighter">4.잔액키오스크</span>
+      </button>
+
+      <button onclick="switchMainTab('rank')" id="nav-rank" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <div id="nav-icon-rank" class="w-9 h-6 rounded-full flex items-center justify-center text-xs">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <span class="text-[10px] sm:text-[11px] tracking-tighter">5.순위·통계</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- 메인 콘텐츠 영역                           -->
+  <!-- ========================================== -->
+  <main class="max-w-3xl mx-auto px-3.5 pt-3">
+
+    <!-- ****************************************** -->
+    <!-- [탭 1] 달란트 적립 / 학생 관리             -->
+    <!-- ****************************************** -->
+    <section id="view-earn" class="space-y-3">
+      <!-- 상단 요약 + 검색바 -->
+      <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-emerald-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+              <i class="fa-solid fa-users mr-1"></i>선택 인원: <strong id="earnFilteredCount">0</strong>명
+            </span>
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+              <i class="fa-solid fa-coins mr-1"></i>합계: <strong id="earnFilteredSum">0</strong> D
+            </span>
+          </div>
+          <button onclick="openManageDrawer()" class="tap-btn text-xs font-bold bg-slate-800 text-white px-3 py-1.5 rounded-xl flex items-center gap-1">
+            <i class="fa-solid fa-user-plus"></i> 학생등록·엑셀
+          </button>
+        </div>
+
+        <!-- 이름 검색 -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input
+            type="text"
+            id="earnSearchInput"
+            placeholder="학생 이름 또는 고유번호(YEIM-0001) 검색..."
+            class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 text-sm rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          />
+          <button id="earnClearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <!-- 부서/학년 가로 필터 -->
+        <div id="earnDeptTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- JS 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 빈 명단 안내 카드 -->
+      <div id="earnEmptyCard" class="hidden bg-white rounded-3xl p-6 text-center shadow-sm border border-slate-100 space-y-3">
+        <div class="w-16 h-16 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mx-auto text-3xl">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <h3 class="font-jua text-xl text-slate-700">등록된 학생이 아직 없어요!</h3>
+        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+          아래 버튼을 눌러 <strong>예임교회 예시 학생 명단</strong>을 바로 불러오면<br>
+          고유 QR코드(<code>YEIM-0001</code>~)가 자동으로 생성됩니다.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+          <button onclick="loadSampleStudents()" class="tap-btn bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-5 rounded-2xl shadow-sm text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> 예시 학생 명단 불러오기
+          </button>
+          <button onclick="openManageDrawer()" class="tap-btn bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold py-3 px-5 rounded-2xl text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> 직접 명단 등록하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 학생 적립 카드 리스트 -->
+      <div id="earnStudentList" class="space-y-2.5">
+        <!-- JS 동적 렌더링 -->
+      </div>
+    <!-- [탭 2] 달란트 시장 QR 결제 POS                -->
+    <!-- ****************************************** -->
+    <section id="view-pos" class="hidden space-y-3">
+      <!-- POS 상단 구역 선택 & 매출현황 전환 -->
+      <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-3 rounded-3xl text-white shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <span class="font-jua text-base flex items-center gap-1.5">
+            <i class="fa-solid fa-store"></i> 달란트 시장 부스 선택
+          </span>
+          <div class="flex items-center gap-1.5">
+            <!-- 원스캔 즉시결제 토글 -->
+            <label class="inline-flex items-center gap-1 bg-black/20 px-2 py-1 rounded-xl text-[11px] font-bold cursor-pointer">
+              <input type="checkbox" id="instantScanPayToggle" checked class="accent-emerald-400 w-3.5 h-3.5" />
+              <span>QR 즉시결제</span>
+            </label>
+            <button onclick="openBoothManagerModal()" class="tap-btn bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-2.5 py-1 rounded-xl flex items-center gap-1">
+              <i class="fa-solid fa-pen-to-square"></i> 부스·항목 편집
+            </button>
+            <button onclick="togglePosSubView()" id="posSubViewBtn" class="tap-btn bg-white text-orange-600 font-bold text-xs px-2.5 py-1 rounded-xl shadow-2xs">
+              매출·환불
+            </button>
+          </div>
+        </div>
+        <div id="posZoneTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- JS 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- [POS 서브화면 A] 판매 계산대 -->
+      <div id="posRegisterPanel" class="space-y-3">
+        <!-- 선택된 손님(학생) 카드 + QR 스캔/학생선택 버튼 -->
+        <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-orange-100">
+          <div id="posNoStudent" class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-500 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-orange-600">손님 인식 (QR 스캔 또는 선택)</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-700">먼저 담고 [QR 스캔 결제]를 눌러도 됩니다!</div>
+              </div>
+            </div>
+            <button onclick="openStudentSelectModal('pos')" class="tap-btn shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2.5 rounded-2xl text-xs flex items-center gap-1">
+              <i class="fa-solid fa-magnifying-glass"></i> 이름찾기
+            </button>
+          </div>
+
+          <div id="posSelectedStudent" class="hidden flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="posStuAvatar" class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 font-jua text-xl flex items-center justify-center shrink-0">김</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="posStuDept" class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">초등부</span>
+                  <span id="posStuQr" class="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">YEIM-0001</span>
+                </div>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span id="posStuName" class="font-jua text-xl text-slate-800 truncate">김예임</span>
+                  <button onclick="clearPosStudent()" class="text-[11px] text-slate-400 underline">해제</button>
+                </div>
+              </div>
+            </div>
+            <div class="text-right bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-2xl shrink-0">
+              <div class="text-[10px] font-bold text-amber-800">보유 달란트</div>
+              <div class="font-jua text-xl text-amber-600 leading-none mt-0.5"><span id="posStuBalance">0</span> D</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 상품 메뉴 vs 공식 가격표 패드 -->
+        <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl flex-1">
+              <button id="padBtnMenu" onclick="switchPosPad('menu')" class="py-1.5 rounded-xl text-xs font-bold bg-white text-orange-600 shadow-2xs">
+                <i class="fa-solid fa-store mr-1"></i> 부스별 상품 메뉴
+              </button>
+              <button id="padBtnPrice" onclick="switchPosPad('price')" class="py-1.5 rounded-xl text-xs font-bold text-slate-500">
+                <i class="fa-solid fa-tags mr-1"></i> 공식 가격표 (1~100)
+              </button>
+            </div>
+            <button onclick="openBoothManagerModal()" class="tap-btn bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-2 rounded-2xl text-xs font-bold shrink-0">
+              <i class="fa-solid fa-gear mr-0.5"></i> 메뉴편집
+            </button>
+          </div>
+
+          <div id="posMenuGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <div id="posPriceGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 장바구니 & QR 스캔 결제 실행 카드 -->
+        <div class="bg-white rounded-3xl p-4 shadow-md border-2 border-amber-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="font-jua text-lg text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-basket-shopping text-orange-500"></i>
+              장바구니 <span id="cartBadge" class="text-xs font-sans font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">0개</span>
+            </h3>
+            <button onclick="clearCart()" id="cartClearBtn" class="hidden text-xs font-bold text-slate-400 hover:text-rose-500">
+              <i class="fa-solid fa-trash-can mr-1"></i>비우기
+            </button>
+          </div>
+
+          <div id="cartList" class="space-y-1.5 max-h-44 overflow-y-auto">
+            <div class="text-center py-5 text-xs text-slate-400">위에서 상품이나 가격표를 눌러 담아주세요.</div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between border border-slate-100">
+            <span class="text-xs font-bold text-slate-600">총 결제할 달란트</span>
+            <span class="font-jua text-2xl text-orange-600"><span id="cartTotalDisplay">0</span> <span class="text-xs font-sans">달란트</span></span>
+          </div>
+
+          <!-- 듀얼 결제 액션 버튼: [QR 스캔 결제] + [선택 학생 바로결제] -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              id="qrScanPayBtn"
+              onclick="openQrScannerModal('pay')"
+              disabled
+              class="tap-btn py-3.5 px-4 rounded-2xl font-jua text-lg shadow-md flex items-center justify-center gap-2 bg-slate-200 text-slate-400 cursor-not-allowed"
+            >
+              <i class="fa-solid fa-camera"></i>
+              <span>QR 스캔 결제</span>
+            </button>
+
+            <button
+              id="directPayBtn"
+              onclick="processDirectSelectedPay()"
+              disabled
+              class="tap-btn py-3.5 px-4 rounded-2xl font-jua text-lg shadow-md flex items-center justify-center gap-2 bg-slate-200 text-slate-400 cursor-not-allowed"
+            >
+              <i class="fa-solid fa-check-circle"></i>
+              <span id="directPayBtnLabel">학생 선택 후 결제</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- [POS 서브화면 B] 구역별 매출 현황 & 환불 내역 -->
+      <div id="posSalesPanel" class="hidden space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white p-3 rounded-3xl border border-orange-100 text-center">
+            <div class="text-[11px] text-slate-500">총 판매 건수</div>
+            <div class="font-jua text-xl text-slate-800 mt-0.5"><span id="posStatCount">0</span>건</div>
+          </div>
+          <div class="bg-white p-3 rounded-3xl border border-amber-100 text-center">
+            <div class="text-[11px] text-slate-500">회수 달란트</div>
+            <div class="font-jua text-xl text-amber-600 mt-0.5"><span id="posStatTotal">0</span> D</div>
+          </div>
+          <div class="bg-white p-3 rounded-3xl border border-emerald-100 text-center">
+            <div class="text-[11px] text-slate-500">인기 1위 상품</div>
+            <div id="posStatTop" class="font-jua text-xs text-emerald-600 mt-1.5 truncate">-</div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-jua text-base text-slate-800">구역별 매출 현황</h3>
+            <button onclick="exportTransactionsCSV()" class="tap-btn bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+              <i class="fa-solid fa-file-excel mr-1"></i>전체 거래 엑셀
+            </button>
+          </div>
+          <div id="zoneSalesChart" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-100 space-y-2.5">
+          <h3 class="font-jua text-base text-slate-800">실시간 결제 내역 (결제취소·환불 가능)</h3>
+          <div id="posTransactionsList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ****************************************** -->
+    <!-- [탭 3] 학생 QR 달란트 카드 발급 · A4 인쇄  -->
+    <!-- ****************************************** -->
+    <section id="view-qr" class="hidden space-y-3">
+      <!-- 상단 인쇄 컨트롤 패널 (인쇄 시 자동 숨김) -->
+      <div class="no-print bg-white rounded-3xl p-4 shadow-sm border border-sky-100 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="font-jua text-xl text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-id-card-clip text-sky-500"></i> 달란트 시장 이용권(QR카드) 발급
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              A4 용지 1장에 <strong>8장(2열×4행)</strong> 규격으로 인쇄해 목걸이나 팔찌에 넣어주세요.
+            </p>
+          </div>
+          <button onclick="printQrCards()" class="tap-btn bg-sky-500 hover:bg-sky-600 text-white font-bold px-4 py-2.5 rounded-2xl shadow-sm text-sm flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> A4 일괄 인쇄하기
+          </button>
+        </div>
+
+        <!-- 부서별 필터 & 검색 -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="qrDeptFilter" onchange="renderQrPassCards()" class="p-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700">
+            <option value="ALL">전체 부서/학년 보기</option>
+          </select>
+          <input
+            type="text"
+            id="qrSearchInput"
+            oninput="renderQrPassCards()"
+            placeholder="특정 학생 이름 검색 후 1장만 인쇄 가능..."
+            class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs"
+          />
+        </div>
+      </div>
+
+      <!-- A4 인쇄 대응 자유이용권 카드 그리드 -->
+      <div id="qrCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- JS로 각 학생의 예임랜드 QR 자유이용권 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- ****************************************** -->
+    <!-- [탭 4] QR 잔액 조회 키오스크 (어린이 셀프용) -->
+    <!-- ****************************************** -->
+    <section id="view-kiosk" class="hidden space-y-4">
+      <!-- 키오스크 환영 배너 -->
+      <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-pink-500 text-white rounded-3xl p-5 text-center shadow-md space-y-3">
+        <div class="inline-flex items-center gap-1.5 bg-white/25 px-3 py-1 rounded-full text-xs font-bold">
+          <i class="fa-solid fa-sparkles"></i> 달란트 시장 셀프 잔액 확인소
+        </div>
+        <h2 class="font-jua text-2xl sm:text-3xl leading-snug drop-shadow-xs">
+          내 달란트 카드 QR을 찍으면<br>남은 달란트가 바로 보여요!
+        </h2>
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+          <button onclick="openQrScannerModal('kiosk')" class="tap-btn bg-white text-orange-600 font-jua text-xl py-3.5 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-camera text-2xl"></i> 내 QR코드 찍기
+          </button>
+          <button onclick="openStudentSelectModal('kiosk')" class="tap-btn bg-black/20 hover:bg-black/30 text-white font-bold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-keyboard"></i> 이름·번호로 찾기
+          </button>
+        </div>
+      </div>
+
+      <!-- 키오스크 조회 결과 카드 -->
+      <div id="kioskResultCard" class="hidden bg-white rounded-3xl p-5 shadow-lg border-4 border-amber-300 animate-pop space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="kioskStuDept" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">초등부 1학년</span>
+              <span id="kioskStuQr" class="text-xs font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">YEIM-0001</span>
+            </div>
+            <h3 class="font-jua text-3xl text-slate-800 mt-1">
+              안녕, <span id="kioskStuName" class="text-orange-600">김예임</span>! 🎉
+            </h3>
+          </div>
+          <button onclick="resetKioskView()" class="tap-btn bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl">
+            화면 닫기
+          </button>
+        </div>
+
+        <!-- 초대형 남은 달란트 전광판 -->
+        <div class="bg-gradient-to-r from-amber-50 to-yellow-100 border-2 border-amber-300 rounded-3xl p-5 text-center">
+          <div class="text-sm font-bold text-amber-800">지금 쓸 수 있는 나의 달란트</div>
+          <div class="font-jua text-5xl sm:text-6xl text-amber-600 mt-1 drop-shadow-2xs">
+            <span id="kioskStuBalance">0</span> <span class="text-2xl text-amber-700">달란트</span>
+          </div>
+        </div>
+
+        <!-- 내가 적립·사용한 내역 -->
+        <div>
+          <h4 class="font-jua text-base text-slate-700 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check text-emerald-500"></i> 나의 달란트 이용 내역
+          </h4>
+          <div id="kioskHistoryList" class="space-y-1.5 max-h-60 overflow-y-auto">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ****************************************** -->
+    <!-- [탭 5] 달란트 적립 순위 · 부서 통계        -->
+    <!-- ****************************************** -->
+    <section id="view-rank" class="hidden space-y-4">
+      <!-- 상단 타이틀 & 부서·학년 필터 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-purple-100 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="font-jua text-xl text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-500"></i> 달란트 누적 적립 순위
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              달란트 시장에서 사용해도 <strong>누적 적립 달란트</strong> 기준으로 공정하게 순위가 매겨집니다.
+            </p>
+          </div>
+          <span class="text-[11px] font-bold bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full">
+            총 <strong id="rankTotalStudents">0</strong>명 집계
+          </span>
+        </div>
+
+        <!-- 부서/학년 가로 스크롤 필터 -->
+        <div id="rankDeptTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- JS 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- Top 3 시상대 (1등 금왕관, 2등 은메달, 3등 동메달) -->
+      <div id="rankPodiumContainer" class="bg-gradient-to-b from-amber-50/90 via-white to-slate-50 rounded-3xl p-4 shadow-sm border border-amber-200/80">
+        <!-- JS 동적 렌더링 -->
+      </div>
+
+      <!-- 4위 이하 전체 순위표 리스트 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-jua text-base text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-ol text-purple-500"></i> 전체 순위표
+          </h3>
+          <span class="text-[11px] text-slate-400">기준: 누적 적립순 (동점 시 보유잔액순)</span>
+        </div>
+        <div id="rankListContainer" class="space-y-2">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 부서·학년별 달란트 통계 카드 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-jua text-base text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-column text-emerald-500"></i> 부서·학년별 달란트 통계
+          </h3>
+          <button onclick="exportStudentsCSV()" class="tap-btn text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl">
+            <i class="fa-solid fa-file-excel mr-1"></i>엑셀 저장
+          </button>
+        </div>
+        <div id="deptStatsContainer" class="space-y-2">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 실시간 거래·적립 내역 로그 (원클릭 취소) -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-jua text-base text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left text-sky-500"></i> 실시간 거래·적립 내역
+          </h3>
+          <span class="text-[11px] text-slate-400">최근 40건 (실수 입력 취소 가능)</span>
+        </div>
+        <div id="allTransactionsLogList" class="space-y-1.5 max-h-80 overflow-y-auto">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 모달 E: 부스·항목 실시간 통합 관리 모달    -->
+  <!-- ========================================== -->
+  <div id="boothManagerModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl animate-pop flex flex-col max-h-[90vh]">
+      <!-- 헤더 -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+        <div>
+          <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">모든 교사 기기 실시간 동기화</span>
+          <h3 class="font-jua text-xl text-slate-800 mt-0.5 flex items-center gap-2">
+            <i class="fa-solid fa-store text-orange-500"></i> 달란트 시장 부스·항목 편집
+          </h3>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="resetPosConfigToDefault()" class="tap-btn bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 font-bold text-xs px-2.5 py-2 rounded-xl border border-slate-200">
+            <i class="fa-solid fa-rotate-left mr-1"></i>기본값 초기화
+          </button>
+          <button onclick="closeBoothManagerModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 본문 (부스 목록 + 각 부스별 항목 편집) -->
+      <div class="flex-1 overflow-y-auto py-3 space-y-4 pr-0.5">
+        <!-- 새 부스 추가 카드 -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-bold text-amber-900 flex items-center gap-1">
+            <i class="fa-solid fa-plus-circle text-orange-500"></i> 새 부스 추가하기
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+            <input type="text" id="newBoothEmoji" value="🎪" maxlength="4" class="w-12 p-2 bg-white border border-amber-200 rounded-xl text-center text-base" title="부스 아이콘" />
+            <input type="text" id="newBoothName" placeholder="새 부스 이름 (예: 달란트 경매장)" class="flex-1 min-w-[140px] p-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+            <select id="newBoothTheme" class="p-2 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-700">
+              <option value="orange">오렌지 테마</option>
+              <option value="sky">하늘색 테마</option>
+              <option value="pink">핑크 테마</option>
+              <option value="emerald">초록색 테마</option>
+              <option value="purple">보라색 테마</option>
+            </select>
+            <button onclick="addNewBooth()" class="tap-btn bg-orange-500 hover:bg-orange-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0">
+              부스 추가
+            </button>
+          </div>
+        </div>
+
+        <!-- 등록된 부스 및 부스별 상품 카드 리스트 -->
+        <div id="boothManagerList" class="space-y-3">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 하단 완료 버튼 -->
+      <div class="pt-3 border-t border-slate-100 shrink-0">
+        <button onclick="closeBoothManagerModal()" class="w-full tap-btn bg-slate-800 hover:bg-slate-900 text-white font-jua text-lg py-3 rounded-2xl">
+          편집 완료 및 POS로 돌아가기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 F: 교사 이름 설정 모달               -->
+  <!-- ========================================== -->
+  <div id="teacherModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-pop space-y-3">
+      <h3 class="font-jua text-xl text-slate-800">입력 교사 / 스태프 이름 설정</h3>
+      <input type="text" id="teacherNameInput" placeholder="예: 정민지 전도사 / 김민수 선생님" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold" />
+      <div class="flex gap-2">
+        <button onclick="closeTeacherModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-600 font-bold rounded-2xl text-xs">취소</button>
+        <button onclick="saveTeacherName()" class="flex-1 py-2.5 bg-emerald-500 text-white font-bold rounded-2xl text-xs">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 G: QR 결제 완료 영수증 팝업           -->
+  <!-- ========================================== -->
+  <div id="receiptModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl animate-pop space-y-4 border-4 border-amber-300">
+      <div class="w-20 h-20 bg-gradient-to-tr from-amber-400 to-yellow-300 text-amber-950 rounded-full flex items-center justify-center mx-auto text-4xl shadow-md animate-coin">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+      <div>
+        <span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">예임교회학교 달란트 통합시스템 · 결제완료</span>
+        <h3 class="font-jua text-2xl text-slate-800 mt-2">
+          <span id="rcpName" class="text-orange-600">김예임</span> 친구<br>결제가 완료되었어요!
+        </h3>
+      </div>
+      <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200 space-y-1.5 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>사용한 달란트</span>
+          <span class="font-jua text-rose-600 text-base">-<span id="rcpSpent">0</span> 달란트</span>
+        </div>
+        <div class="flex justify-between text-slate-800 font-bold pt-1.5 border-t border-amber-200/70">
+          <span>남은 달란트 잔액</span>
+          <span class="font-jua text-emerald-600 text-2xl"><span id="rcpRemain">0</span> 달란트</span>
+        </div>
+      </div>
+      <button onclick="closeReceiptModal()" class="w-full tap-btn bg-orange-500 hover:bg-orange-600 text-white font-jua text-lg py-3.5 rounded-2xl shadow-md">
+        다음 손님 맞이하기
+      </button>
+    </div>
+  </div>
+
+  <!-- 하단 플로팅 토스트 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ========================================== -->
+  <!-- Firebase 실시간 연동 & 통합 애플리케이션 로직 -->
+  <!-- ========================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 1. 기본 상수 정의
+    const DEPARTMENTS = [
+      "영유아부",
+      "초등부 1학년",
+      "초등부 2학년",
+      "초등부 3학년",
+      "초등부 4학년",
+      "초등부 5학년",
+      "초등부 6학년"
+    ];
+
+    const QUICK_EARN_BUTTONS = [
+      { label: "출석", pts: 3, style: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100" },
+      { label: "헌금", pts: 3, style: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100" },
+      { label: "전도", pts: 5, style: "bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100" },
+      { label: "홀리위크", pts: 3, style: "bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100" },
+      { label: "홀리위크 완주", pts: 5, style: "bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100" }
+    ];
+
+    const BOOTH_THEMES = {
+      orange: { label: "오렌지", badge: "bg-orange-100 text-orange-700", border: "border-orange-200", headerBg: "bg-orange-50" },
+      sky: { label: "하늘색", badge: "bg-sky-100 text-sky-700", border: "border-sky-200", headerBg: "bg-sky-50" },
+      pink: { label: "핑크", badge: "bg-pink-100 text-pink-700", border: "border-pink-200", headerBg: "bg-pink-50" },
+      emerald: { label: "초록색", badge: "bg-emerald-100 text-emerald-700", border: "border-emerald-200", headerBg: "bg-emerald-50" },
+      purple: { label: "보라색", badge: "bg-purple-100 text-purple-700", border: "border-purple-200", headerBg: "bg-purple-50" }
+    };
+
+    const OFFICIAL_PRICES = [1, 2, 3, 5, 10, 15, 20, 25, 30, 50, 70, 100];
+
+    function getDefaultPosConfig() {
+      return {
+        booths: [
+          {
+            id: "booth_game",
+            name: "게임",
+            emoji: "🎮",
+            theme: "orange",
+            items: [
+              { id: "itm_g1", name: "돌려돌려 돌림판", price: 1, emoji: "🎡" },
+              { id: "itm_g2", name: "10초 챌린지", price: 2, emoji: "⏱️" },
+              { id: "itm_g3", name: "추억의 뽑기", price: 3, emoji: "🎟️" },
+              { id: "itm_g4", name: "다트/투호 미션", price: 5, emoji: "🎯" }
+            ]
+          },
+          {
+            id: "booth_toy",
+            name: "문구&완구",
+            emoji: "🧸",
+            theme: "sky",
+            items: [
+              { id: "itm_t1", name: "연필·지우개 세트", price: 3, emoji: "✏️" },
+              { id: "itm_t2", name: "말랑이·피규어", price: 10, emoji: "🧸" },
+              { id: "itm_t3", name: "공책·필통", price: 15, emoji: "📓" },
+              { id: "itm_t4", name: "보드게임·레고", price: 30, emoji: "🎲" }
+            ]
+          },
+          {
+            id: "booth_beauty",
+            name: "뷰티&악세사리",
+            emoji: "👑",
+            theme: "pink",
+            items: [
+              { id: "itm_b1", name: "스티커·반지", price: 2, emoji: "💍" },
+              { id: "itm_b2", name: "헤어핀·머리띠", price: 5, emoji: "🎀" },
+              { id: "itm_b3", name: "키링·인형", price: 15, emoji: "🐰" },
+              { id: "itm_b4", name: "미니가방·파우치", price: 25, emoji: "👜" }
+            ]
+          },
+          {
+            id: "booth_snack",
+            name: "매점",
+            emoji: "🍢",
+            theme: "emerald",
+            items: [
+              { id: "itm_s1", name: "달고나·과자", price: 3, emoji: "🍯" },
+              { id: "itm_s2", name: "망고 에이드", price: 5, emoji: "🍹" },
+              { id: "itm_s3", name: "꼬치 어묵", price: 5, emoji: "🍢" },
+              { id: "itm_s4", name: "떡볶이·컵라면", price: 10, emoji: "🍜" }
+            ]
+          }
+        ]
+      };
+    }
+
+    // 2. 전역 상태 변수
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'yeim-church-dalant';
+
+    let students = [];
+    let transactions = [];
+    let posConfig = getDefaultPosConfig();
+
+    let currentTab = "earn";
+    let earnDeptFilter = "ALL";
+    let rankDeptFilter = "ALL";
+    let earnSearchText = "";
+    let teacherName = "선생님";
+    let soundOn = true;
+
+    // POS 상태
+    let posZoneFilter = "ALL"; // "ALL" 또는 booth.id
+    let posSelectedStudentId = null;
+    let cart = [];
+    let posSalesMode = false;
+
+    // 모달 & 스캐너 상태
+    let customPointTargetId = null;
+    let customPointMode = "add";
+    let pickerPurpose = "pos"; // 'pos' | 'kiosk'
+    let html5QrScanner = null;
+    let isScanning = false;
+    window.scannerPurpose = "pay"; // 'pay' | 'kiosk'
+    let qrAssigningLock = new Set();
+
+    // ==========================================
+    // 3. 정적 UI 초기화
+    // ==========================================
+    function initStaticElements() {
+      // 탭1 부서 필터 생성
+      const earnTabs = document.getElementById("earnDeptTabs");
+      earnTabs.innerHTML = ["ALL", ...DEPARTMENTS].map(d => {
+        const label = d === "ALL" ? "전체" : d.replace("초등부 ", "초등 ");
+        return `<button onclick="window.setEarnDept('${d}')" data-dept="${d}" class="earn-dept-btn tap-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold ${
+          d === "ALL" ? "bg-emerald-500 text-white shadow-2xs" : "bg-slate-100 text-slate-600"
+        }">${label}</button>`;
+      }).join("");
+
+      // 탭5 순위·통계 부서 필터 생성
+      const rankTabs = document.getElementById("rankDeptTabs");
+      rankTabs.innerHTML = ["ALL", ...DEPARTMENTS].map(d => {
+        const label = d === "ALL" ? "전체" : d.replace("초등부 ", "초등 ");
+        return `<button onclick="window.setRankDept('${d}')" data-rdept="${d}" class="rank-dept-btn tap-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold ${
+          d === "ALL" ? "bg-purple-600 text-white shadow-2xs" : "bg-slate-100 text-slate-600"
+        }">${label}</button>`;
+      }).join("");
+
+      // 검색 입력 이벤트
+      const sInput = document.getElementById("earnSearchInput");
+      const sClear = document.getElementById("earnClearSearchBtn");
+      sInput.addEventListener("input", (e) => {
+        earnSearchText = e.target.value.trim();
+        sClear.classList.toggle("hidden", !earnSearchText);
+        renderEarnStudentList();
+      });
+      sClear.addEventListener("click", () => {
+        sInput.value = "";
+        earnSearchText = "";
+        sClear.classList.add("hidden");
+        renderEarnStudentList();
+      });
+
+      // POS 부스 탭 생성
+      renderPosZoneTabs();
+
+      // 공식 가격표 12종 렌더링
+      const priceGrid = document.getElementById("posPriceGrid");
+      priceGrid.innerHTML = OFFICIAL_PRICES.map(p => {
+        let color = "bg-amber-50 border-amber-300 text-amber-900";
+        if (p >= 10 && p <= 25) color = "bg-sky-50 border-sky-300 text-sky-900";
+        if (p >= 30) color = "bg-pink-50 border-pink-300 text-pink-900";
+        return `
+          <button onclick="window.addToCart('price_${p}', '${p}달란트 상품', ${p}, '🏷️')" class="tap-btn p-2.5 rounded-2xl border-2 ${color} flex flex-col items-center justify-center">
+            <span class="font-jua text-xl leading-none">${p}</span>
+            <span class="text-[10px] font-bold mt-0.5">달란트</span>
+          </button>
+        `;
+      }).join("");
+
+      // Select 박스 채우기
+      ["addDeptSelect", "bulkDeptSelect"].forEach(id => {
+        document.getElementById(id).innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join("");
+      });
+      document.getElementById("qrDeptFilter").innerHTML = `<option value="ALL">전체 부서/학년 보기</option>` +
+        DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join("");
+
+      renderPosMenuGrid();
+    }
+      // 3) settings/posConfig 실시간 구독 (부스 이름 및 항목 실시간 동기화)
+      const posConfigDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'posConfig');
+      onSnapshot(
+        posConfigDoc,
+        async (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().booths)) {
+            posConfig = { booths: snap.data().booths };
+          } else {
+            posConfig = getDefaultPosConfig();
+            try {
+              await setDoc(posConfigDoc, { booths: posConfig.booths, updatedAtMs: Date.now() });
+            } catch (e) {
+              console.warn("기본 POS 설정 초기화 대기:", e);
+            }
+          }
+          // 현재 선택된 부스 필터가 삭제된 부스라면 전체로 복귀
+          if (posZoneFilter !== "ALL" && !posConfig.booths.some(b => b.id === posZoneFilter)) {
+            posZoneFilter = "ALL";
+          }
+          renderPosZoneTabs();
+          renderPosMenuGrid();
+          if (!document.getElementById("boothManagerModal").classList.contains("hidden")) {
+            renderBoothManagerList();
+          }
+          if (posSalesMode) renderPosSalesPanel();
+        },
+        (err) => console.error("POS 설정 구독 오류:", err)
+      );
+    }
+
+    async function persistPosConfig() {
+      if (!db || !currentUser) {
+        renderPosZoneTabs();
+        renderPosMenuGrid();
+        renderBoothManagerList();
+        return;
+      }
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'posConfig'), {
+          booths: posConfig.booths,
+          updatedAtMs: Date.now()
+        });
+      } catch (err) {
+        console.error("POS 설정 저장 오류:", err);
+        showToast("부스 설정 저장 중 오류가 발생했습니다.", "error");
+      }
+    }
+
+    function subscribeRealtimeCollections() {
+      if (!db || !currentUser) return;
+
+      // 1) students 컬렉션 구독 + qrCode 누락 학생 자동 발급
+      const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+      onSnapshot(
+        studentsCol,
+        async (snap) => {
+          students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          students.sort((a, b) => {
+            const diff = DEPARTMENTS.indexOf(a.department) - DEPARTMENTS.indexOf(b.department);
+            if (diff !== 0) return diff;
+            return (a.name || "").localeCompare(b.name || "", "ko");
+          });
+
+          // 기존 학생 중 qrCode 필드가 없는 경우 중복 없는 YEIM-XXXX 자동 생성 및 저장
+          await ensureAllStudentsHaveQrCode();
+
+          renderEarnStudentList();
+          refreshPosStudentUI();
+          if (currentTab === "qr") renderQrPassCards();
+          if (currentTab === "rank") renderRankingAndStats();
+        },
+        (err) => console.error("학생 구독 오류:", err)
+      );
+
+      // 2) transactions 컬렉션 구독 (기존 dalant_logs와 호환되도록 transactions 사용)
+      const txCol = collection(db, 'artifacts', appId, 'public', 'data', 'transactions');
+      onSnapshot(
+        txCol,
+        (snap) => {
+          transactions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          transactions.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          renderPosSalesPanel();
+          if (customPointTargetId) renderCustomPointHistory(customPointTargetId);
+          if (currentTab === "rank") renderRankingAndStats();
+        },
+        (err) => console.error("거래내역 구독 오류:", err)
+      );
+
+      // 3) pos_items 컬렉션 구독
+      const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'pos_items');
+      onSnapshot(
+        itemsCol,
+        (snap) => {
+          customPosItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderPosMenuGrid();
+        },
+        (err) => console.error("상품 구독 오류:", err)
+      );
+    }
+
+    // 중복 없는 고유 QR 코드 생성기 (YEIM-0001 형식)
+    function generateUniqueQrCode(existingSet) {
+      let num = 1;
+      while (existingSet.has(`YEIM-${String(num).padStart(4, "0")}`)) {
+        num++;
+      }
+      const code = `YEIM-${String(num).padStart(4, "0")}`;
+      existingSet.add(code);
+      return code;
+    }
+
+    async function ensureAllStudentsHaveQrCode() {
+      if (!db || !currentUser) return;
+      const usedCodes = new Set(students.map(s => s.qrCode).filter(Boolean));
+      for (const st of students) {
+        if (!st.qrCode && !qrAssigningLock.has(st.id)) {
+          qrAssigningLock.add(st.id);
+          const newCode = generateUniqueQrCode(usedCodes);
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', st.id), {
+              qrCode: newCode
+            });
+          } catch (e) {
+            console.error("QR 자동 부여 오류:", e);
+          } finally {
+            qrAssigningLock.delete(st.id);
+          }
+        }
+      }
+    }
+
+    // ==========================================
+    // 7. [탭 2] 달란트 시장 QR 결제 POS 로직
+    // ==========================================
+    function renderPosZoneTabs() {
+      const zoneTabs = document.getElementById("posZoneTabs");
+      if (!zoneTabs) return;
+      const allTab = `
+        <button onclick="window.setPosZone('ALL')" data-zone="ALL" class="pos-zone-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 ${
+          posZoneFilter === "ALL" ? "bg-white text-orange-600 shadow-2xs" : "bg-white/20 text-white"
+        }">
+          <span>🏪</span><span>전체 부스</span>
+        </button>
+      `;
+      const boothTabs = posConfig.booths.map(b => `
+        <button onclick="window.setPosZone('${b.id}')" data-zone="${b.id}" class="pos-zone-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 ${
+          posZoneFilter === b.id ? "bg-white text-orange-600 shadow-2xs" : "bg-white/20 text-white"
+        }">
+          <span>${escapeHtml(b.emoji || "🎪")}</span><span>${escapeHtml(b.name)}</span>
+        </button>
+      `).join("");
+      zoneTabs.innerHTML = allTab + boothTabs;
+    }
+
+    window.setPosZone = function(zoneId) {
+      posZoneFilter = zoneId;
+      renderPosZoneTabs();
+      renderPosMenuGrid();
+    };
+
+    window.togglePosSubView = function() {
+      posSalesMode = !posSalesMode;
+      document.getElementById("posRegisterPanel").classList.toggle("hidden", posSalesMode);
+      document.getElementById("posSalesPanel").classList.toggle("hidden", !posSalesMode);
+      document.getElementById("posSubViewBtn").textContent = posSalesMode ? "← 계산대" : "매출·환불";
+      if (posSalesMode) renderPosSalesPanel();
+    };
+
+    window.switchPosPad = function(mode) {
+      document.getElementById("posMenuGrid").classList.toggle("hidden", mode !== "menu");
+      document.getElementById("posPriceGrid").classList.toggle("hidden", mode !== "price");
+      document.getElementById("padBtnMenu").className = mode === "menu"
+        ? "py-1.5 rounded-xl text-xs font-bold bg-white text-orange-600 shadow-2xs"
+        : "py-1.5 rounded-xl text-xs font-bold text-slate-500";
+      document.getElementById("padBtnPrice").className = mode === "price"
+        ? "py-1.5 rounded-xl text-xs font-bold bg-white text-orange-600 shadow-2xs"
+        : "py-1.5 rounded-xl text-xs font-bold text-slate-500";
+    };
+
+    function renderPosMenuGrid() {
+      const grid = document.getElementById("posMenuGrid");
+      const targetBooths = posZoneFilter === "ALL"
+        ? posConfig.booths
+        : posConfig.booths.filter(b => b.id === posZoneFilter);
+
+      const flatItems = [];
+      targetBooths.forEach(b => {
+        const themeObj = BOOTH_THEMES[b.theme] || BOOTH_THEMES.orange;
+        (b.items || []).forEach(it => {
+          flatItems.push({
+            ...it,
+            boothId: b.id,
+            boothName: b.name,
+            badgeClass: themeObj.badge
+          });
+        });
+      });
+
+      if (flatItems.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-8 text-xs text-slate-400 space-y-2">
+            <p>이 부스에 등록된 판매 항목이 없습니다.</p>
+            <button onclick="openBoothManagerModal()" class="bg-orange-500 text-white font-bold px-3.5 py-2 rounded-xl">
+              + 부스·항목 편집에서 추가하기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = flatItems.map(it => `
+        <button onclick="window.addToCart('${it.id}', '${escapeJs(it.name)}', ${Number(it.price)}, '${escapeJs(it.emoji || "🎁")}', '${escapeJs(it.boothName)}')" class="tap-btn text-left p-2.5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-lg">${escapeHtml(it.emoji || "🎁")}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md truncate max-w-[76px] ${it.badgeClass}">${escapeHtml(it.boothName)}</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-slate-800 mt-1 line-clamp-1">${escapeHtml(it.name)}</div>
+          </div>
+          <div class="mt-1.5 pt-1 border-t border-slate-200/60 flex justify-between items-baseline">
+            <span class="text-[10px] text-slate-400">가격</span>
+            <span class="font-jua text-base text-orange-600">${Number(it.price)} D</span>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    window.addToCart = function(key, name, price, emoji = "🎁", boothName = null) {
+      playSound("tap");
+      let activeZone = boothName;
+      if (!activeZone) {
+        if (posZoneFilter === "ALL") {
+          activeZone = "달란트 시장";
+        } else {
+          const foundBooth = posConfig.booths.find(b => b.id === posZoneFilter);
+          activeZone = foundBooth ? foundBooth.name : "달란트 시장";
+        }
+      }
+      const found = cart.find(c => c.key === key && c.zone === activeZone);
+      if (found) found.qty += 1;
+      else cart.push({ key, name, price: Number(price), qty: 1, emoji, zone: activeZone });
+      renderCart();
+    };
+
+    window.changeCartQty = function(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    };
+
+    window.clearCart = function() {
+      cart = [];
+      renderCart();
+    };
+
+    function renderCart() {
+      const listEl = document.getElementById("cartList");
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      const totalCost = cart.reduce((s, c) => s + c.price * c.qty, 0);
+
+      document.getElementById("cartBadge").textContent = `${totalQty}개`;
+      document.getElementById("cartClearBtn").classList.toggle("hidden", cart.length === 0);
+      document.getElementById("cartTotalDisplay").textContent = totalCost.toLocaleString();
+
+      if (cart.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-5 text-xs text-slate-400">위에서 상품이나 가격표를 눌러 담아주세요.</div>`;
+      } else {
+        listEl.innerHTML = cart.map((c, idx) => `
+          <div class="flex items-center justify-between bg-amber-50/70 border border-amber-200/70 px-3 py-2 rounded-2xl">
+            <div class="min-w-0 pr-2">
+              <div class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-slate-500">${c.price}D × ${c.qty} = <strong class="text-orange-600">${c.price * c.qty}D</strong></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="window.changeCartQty(${idx}, -1)" class="tap-btn w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold">-</button>
+              <span class="w-5 text-center font-jua text-sm">${c.qty}</span>
+              <button onclick="window.changeCartQty(${idx}, 1)" class="tap-btn w-7 h-7 rounded-xl bg-orange-500 text-white text-xs font-bold">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      updatePosActionButtons();
+    }
+
+    function updatePosActionButtons() {
+      const totalCost = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const qrBtn = document.getElementById("qrScanPayBtn");
+      const dirBtn = document.getElementById("directPayBtn");
+      const dirLabel = document.getElementById("directPayBtnLabel");
+      const student = students.find(s => s.id === posSelectedStudentId);
+
+      // 1. QR 스캔 결제 버튼: 장바구니에 1개 이상 있으면 언제든 활성화!
+      if (cart.length > 0) {
+        qrBtn.disabled = false;
+        qrBtn.className = "tap-btn py-3.5 px-4 rounded-2xl font-jua text-lg shadow-md flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white cursor-pointer";
+      } else {
+        qrBtn.disabled = true;
+        qrBtn.className = "py-3.5 px-4 rounded-2xl font-jua text-lg flex items-center justify-center gap-2 bg-slate-200 text-slate-400 cursor-not-allowed";
+      }
+
+      // 2. 선택 학생 바로결제 버튼
+      if (!student || cart.length === 0) {
+        dirBtn.disabled = true;
+        dirBtn.className = "py-3.5 px-4 rounded-2xl font-jua text-base flex items-center justify-center gap-2 bg-slate-200 text-slate-400 cursor-not-allowed";
+        dirLabel.textContent = student ? "상품을 담아주세요" : "학생 선택 후 결제";
+      } else {
+        const bal = Number(student.points) || 0;
+        if (bal < totalCost) {
+          dirBtn.disabled = true;
+          dirBtn.className = "py-3.5 px-4 rounded-2xl font-jua text-base flex items-center justify-center gap-2 bg-rose-200 text-rose-700 cursor-not-allowed";
+          dirLabel.textContent = `잔액 부족 (${bal}D)`;
+        } else {
+          dirBtn.disabled = false;
+          dirBtn.className = "tap-btn py-3.5 px-4 rounded-2xl font-jua text-lg shadow-md flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer";
+          dirLabel.textContent = `${student.name} 바로결제`;
+        }
+      }
+    }
+
+    function refreshPosStudentUI() {
+      const st = students.find(s => s.id === posSelectedStudentId);
+      document.getElementById("posNoStudent").classList.toggle("hidden", !!st);
+      document.getElementById("posSelectedStudent").classList.toggle("hidden", !st);
+      if (st) {
+        document.getElementById("posStuAvatar").textContent = (st.name || "?").slice(0, 1);
+        document.getElementById("posStuDept").textContent = st.department || "";
+        document.getElementById("posStuQr").textContent = st.qrCode || "";
+        document.getElementById("posStuName").textContent = st.name || "";
+        document.getElementById("posStuBalance").textContent = (Number(st.points) || 0).toLocaleString();
+      }
+      updatePosActionButtons();
+    }
+
+    window.clearPosStudent = function() {
+      posSelectedStudentId = null;
+      refreshPosStudentUI();
+    };
+
+    window.processDirectSelectedPay = async function() {
+      const st = students.find(s => s.id === posSelectedStudentId);
+      if (!st) return;
+      await executePosCheckoutForStudent(st);
+    };
+
+    // 실제 POS 결제 트랜잭션 처리 (QR 스캔 & 직접 선택 공통)
+    async function executePosCheckoutForStudent(student) {
+      if (cart.length === 0) {
+        showToast("장바구니가 비어 있습니다.", "error");
+        return false;
+      }
+      const totalCost = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const currentBal = Number(student.points) || 0;
+
+      if (currentBal < totalCost) {
+        playSound("error");
+        showToast(`<strong>${escapeHtml(student.name)}</strong> 잔액 부족! (보유 ${currentBal}D / 필요 ${totalCost}D)`, "error");
+        return false;
+      }
+
+      const itemsText = cart.map(c => `${c.name}(${c.qty})`).join(", ");
+      let zoneLabel = "달란트 시장";
+      if (posZoneFilter !== "ALL") {
+        const b = posConfig.booths.find(x => x.id === posZoneFilter);
+        zoneLabel = b ? b.name : "달란트 시장";
+      } else if (cart[0]?.zone) {
+        zoneLabel = cart[0].zone;
+      }
+
+      const txId = await window.awardPoints(student.id, `[${zoneLabel}] ${itemsText}`, -totalCost, {
+        type: "POS_SALE",
+        zone: zoneLabel,
+        cartItems: cart.map(c => ({ name: c.name, price: c.price, qty: c.qty, zone: c.zone })),
+        silentToast: true
+      });
+
+      if (txId) {
+        playSound("cash");
+        document.getElementById("rcpName").textContent = student.name;
+        document.getElementById("rcpSpent").textContent = totalCost.toLocaleString();
+        document.getElementById("rcpRemain").textContent = (currentBal - totalCost).toLocaleString();
+        document.getElementById("receiptModal").classList.remove("hidden");
+
+        cart = [];
+        posSelectedStudentId = student.id;
+        renderCart();
+        refreshPosStudentUI();
+        return true;
+      }
+      return false;
+    }
+
+    window.closeReceiptModal = function() {
+      document.getElementById("receiptModal").classList.add("hidden");
+    };
+
+    // POS 매출 현황 및 환불 리스트 렌더링
+    function renderPosSalesPanel() {
+      const posTx = transactions.filter(t => t.type === "POS_SALE" || Number(t.delta) < 0);
+      const totalSpent = posTx.reduce((s, t) => s + Math.abs(Number(t.delta) || 0), 0);
+
+      document.getElementById("posStatCount").textContent = posTx.length;
+      document.getElementById("posStatTotal").textContent = totalSpent.toLocaleString();
+
+      const itemCount = {};
+      posTx.forEach(t => {
+        if (Array.isArray(t.cartItems)) {
+          t.cartItems.forEach(ci => {
+            itemCount[ci.name] = (itemCount[ci.name] || 0) + (ci.qty || 1);
+          });
+        }
+      });
+      const topArr = Object.entries(itemCount).sort((a, b) => b[1] - a[1]);
+      document.getElementById("posStatTop").textContent = topArr.length > 0 ? `${topArr[0][0]}(${topArr[0][1]})` : "-";
+
+      const currentBooths = posConfig.booths;
+      const maxVal = Math.max(1, ...currentBooths.map(b =>
+        posTx.filter(t => t.zone === b.name || (t.reason && t.reason.includes(`[${b.name}]`)))
+          .reduce((s, t) => s + Math.abs(Number(t.delta) || 0), 0)
+      ));
+
+      document.getElementById("zoneSalesChart").innerHTML = currentBooths.map(b => {
+        const sum = posTx.filter(t => t.zone === b.name || (t.reason && t.reason.includes(`[${b.name}]`)))
+          .reduce((s, t) => s + Math.abs(Number(t.delta) || 0), 0);
+        const pct = Math.round((sum / maxVal) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-bold text-slate-700">${escapeHtml(b.emoji || "🎪")} ${escapeHtml(b.name)}</span>
+              <span class="font-jua text-orange-600">${sum.toLocaleString()} D</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-orange-400 rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const listEl = document.getElementById("posTransactionsList");
+      if (posTx.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">결제된 내역이 없습니다.</div>`;
+        return;
+      }
+      listEl.innerHTML = posTx.slice(0, 35).map(t => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-2xl border border-slate-100 gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-slate-800">
+              ${escapeHtml(t.studentName)} <span class="font-mono text-[10px] text-slate-400">(${escapeHtml(t.studentQr || "")})</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(t.reason || "")}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-jua text-sm text-rose-600">-${Math.abs(Number(t.delta) || 0)}D</span>
+            <button onclick="window.undoTransaction('${t.id}')" class="tap-btn text-[11px] bg-white border border-rose-200 text-rose-600 px-2 py-1 rounded-xl font-bold">
+              환불
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==========================================
+    // 8. [탭 3] 학생 QR 자유이용권 발급 & A4 일괄 인쇄
+    // ==========================================
+    window.renderQrPassCards = function() {
+      const grid = document.getElementById("qrCardsGrid");
+      const deptFilter = document.getElementById("qrDeptFilter").value;
+      const searchQ = document.getElementById("qrSearchInput").value.trim().toLowerCase();
+
+      const filtered = students.filter(s => {
+        const matchDept = deptFilter === "ALL" || s.department === deptFilter;
+        const matchSearch = !searchQ ||
+          (s.name && s.name.toLowerCase().includes(searchQ)) ||
+          (s.qrCode && s.qrCode.toLowerCase().includes(searchQ));
+        return matchDept && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 text-xs space-y-2">
+            <p>표시할 학생 명단이 없습니다.</p>
+            <button onclick="loadSampleStudents()" class="bg-sky-500 text-white font-bold px-4 py-2 rounded-xl">예시 학생 명단 불러오기</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(st => {
+        const code = st.qrCode || "YEIM-0000";
+        return `
+          <div class="qr-pass-card relative bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-2 border-dashed border-amber-400 rounded-3xl p-4 shadow-sm flex flex-col justify-between overflow-hidden">
+            <!-- 상단 목걸이 펀치 구멍 가이드 -->
+            <div class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white mx-auto -mt-1 mb-1"></div>
+
+            <!-- 카드 헤더 -->
+            <div class="flex items-center justify-between border-b border-amber-200/80 pb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-store"></i>
+                </span>
+                <span class="font-jua text-sm sm:text-base text-orange-600 tracking-tight">달란트 시장 이용권</span>
+              </div>
+              <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                ${escapeHtml(st.department)}
+              </span>
+            </div>
+
+            <!-- 중앙 학생 이름 + 고선명 QR 코드 -->
+            <div class="flex items-center justify-between gap-3 my-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] font-bold text-slate-400">VIP PASS HOLDER</div>
+                <div class="font-jua text-2xl sm:text-3xl text-slate-800 truncate leading-tight mt-0.5">
+                  ${escapeHtml(st.name)}
+                </div>
+                <div class="text-xs font-semibold text-slate-500 mt-0.5">
+                  ${st.className ? escapeHtml(st.className) : "예임교회 주일학교"}
+                </div>
+                <div class="mt-2 inline-block font-mono text-xs font-extrabold bg-slate-800 text-amber-300 px-2.5 py-0.5 rounded-lg tracking-wider">
+                  ${escapeHtml(code)}
+                </div>
+              </div>
+
+              <!-- QR 코드 렌더링 박스 -->
+              <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs shrink-0">
+                <div id="qrcode-box-${st.id}" class="w-[92px] h-[92px] flex items-center justify-center"></div>
+              </div>
+            </div>
+
+            <!-- 하단 안내 및 재발급 버튼 (인쇄 시 버튼 숨김) -->
+            <div class="flex items-center justify-between pt-1.5 border-t border-amber-200/60 text-[10px] text-slate-500">
+              <span>부스 결제 시 이 QR을 보여주세요!</span>
+              <button onclick="window.reissueStudentQr('${st.id}')" class="qr-pass-actions tap-btn text-[10px] font-bold text-rose-600 hover:underline">
+                <i class="fa-solid fa-rotate mr-0.5"></i>QR 재발급
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // qrcodejs 로 고선명 QR 코드 일괄 렌더링
+      filtered.forEach(st => {
+        const target = document.getElementById(`qrcode-box-${st.id}`);
+        if (target && typeof QRCode !== "undefined") {
+          target.innerHTML = "";
+          new QRCode(target, {
+            text: st.qrCode || "YEIM-0000",
+            width: 92,
+            height: 92,
+            colorDark: "#0F172A",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        }
+      });
+    };
+
+    // 분실 시 QR 코드 재발급 (기존 QR 무효화 & 새 번호 발급)
+    window.reissueStudentQr = async function(studentId) {
+      if (!db || !currentUser) return;
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const used = new Set(students.map(s => s.qrCode).filter(Boolean));
+      const newCode = generateUniqueQrCode(used);
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', studentId), {
+          qrCode: newCode,
+          updatedAtMs: Date.now()
+        });
+        playSound("tap");
+        showToast(`<strong>${escapeHtml(st.name)}</strong> 새 QR(<code>${newCode}</code>)로 재발급 완료!`, "info");
+      } catch (err) {
+        console.error("QR 재발급 오류:", err);
+      }
+    };
+
+    window.printQrCards = function() {
+      window.print();
+    };
+
+    // ==========================================
+    // 10-C. 부스·항목 실시간 커스터마이징 관리자
+    // ==========================================
+    window.openBoothManagerModal = function() {
+      renderBoothManagerList();
+      document.getElementById("boothManagerModal").classList.remove("hidden");
+    };
+
+    window.closeBoothManagerModal = function() {
+      document.getElementById("boothManagerModal").classList.add("hidden");
+    };
+
+    function renderBoothManagerList() {
+      const container = document.getElementById("boothManagerList");
+      if (!container) return;
+
+      if (posConfig.booths.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">등록된 부스가 없습니다. 위에서 새 부스를 추가하거나 기본값 초기화를 눌러주세요.</div>`;
+        return;
+      }
+
+      container.innerHTML = posConfig.booths.map((booth, bIdx) => {
+        const themeObj = BOOTH_THEMES[booth.theme] || BOOTH_THEMES.orange;
+        const themeOptions = Object.entries(BOOTH_THEMES).map(([k, v]) =>
+          `<option value="${k}" ${booth.theme === k ? "selected" : ""}>${v.label}</option>`
+        ).join("");
+
+        const itemsHtml = (booth.items || []).map((it, iIdx) => `
+          <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200/80">
+            <input
+              type="text"
+              value="${escapeHtml(it.emoji || "🎁")}"
+              maxlength="4"
+              onchange="window.updateBoothItem(${bIdx}, ${iIdx}, 'emoji', this.value)"
+              class="w-9 p-1.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-sm shrink-0"
+              title="아이콘"
+            />
+            <input
+              type="text"
+              value="${escapeHtml(it.name)}"
+              onchange="window.updateBoothItem(${bIdx}, ${iIdx}, 'name', this.value)"
+              class="flex-1 min-w-[90px] p-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800"
+              placeholder="항목 이름"
+            />
+            <div class="flex items-center gap-1 shrink-0">
+              <input
+                type="number"
+                min="1"
+                value="${Number(it.price)}"
+                onchange="window.updateBoothItem(${bIdx}, ${iIdx}, 'price', this.value)"
+                class="w-14 p-1.5 bg-amber-50 border border-amber-200 rounded-lg text-center font-jua text-sm text-orange-600"
+              />
+              <span class="text-[10px] font-bold text-slate-500">D</span>
+            </div>
+            <button onclick="window.deleteBoothItem(${bIdx}, ${iIdx})" title="항목 삭제" class="tap-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-trash-can text-[11px]"></i>
+            </button>
+          </div>
+        `).join("");
+
+        return `
+          <div class="rounded-2xl border ${themeObj.border} overflow-hidden bg-slate-50/70">
+            <!-- 부스 헤더 (이모지, 이름, 색상, 순서이동, 부스삭제) -->
+            <div class="${themeObj.headerBg} p-2.5 border-b ${themeObj.border} flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 flex-1 min-w-[180px]">
+                <input
+                  type="text"
+                  value="${escapeHtml(booth.emoji || "🎪")}"
+                  maxlength="4"
+                  onchange="window.updateBoothField(${bIdx}, 'emoji', this.value)"
+                  class="w-9 p-1.5 bg-white border border-slate-200 rounded-xl text-center text-sm shrink-0"
+                />
+                <input
+                  type="text"
+                  value="${escapeHtml(booth.name)}"
+                  onchange="window.updateBoothField(${bIdx}, 'name', this.value)"
+                  class="flex-1 min-w-[100px] p-1.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-jua text-slate-800"
+                  placeholder="부스 이름"
+                />
+                <select
+                  onchange="window.updateBoothField(${bIdx}, 'theme', this.value)"
+                  class="p-1.5 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600 shrink-0"
+                >
+                  ${themeOptions}
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="window.moveBooth(${bIdx}, -1)" ${bIdx === 0 ? "disabled" : ""} class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 text-xs flex items-center justify-center" title="위로 이동">
+                  <i class="fa-solid fa-arrow-up"></i>
+                </button>
+                <button onclick="window.moveBooth(${bIdx}, 1)" ${bIdx === posConfig.booths.length - 1 ? "disabled" : ""} class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 text-xs flex items-center justify-center" title="아래로 이동">
+                  <i class="fa-solid fa-arrow-down"></i>
+                </button>
+                <button onclick="window.deleteBooth(${bIdx})" class="tap-btn px-2 h-7 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold flex items-center justify-center" title="부스 삭제">
+                  부스삭제
+                </button>
+              </div>
+            </div>
+
+            <!-- 부스 내 판매 항목 리스트 + 새 항목 추가 폼 -->
+            <div class="p-2.5 space-y-1.5">
+              ${itemsHtml || `<div class="text-center py-2 text-[11px] text-slate-400">등록된 항목이 없습니다. 아래에서 추가해 주세요.</div>`}
+
+              <!-- 이 부스에 새 항목 추가 -->
+              <div class="flex items-center gap-1.5 pt-1.5 border-t border-slate-200/70">
+                <input type="text" id="addItmEmoji_${bIdx}" value="🎁" maxlength="4" class="w-9 p-1.5 bg-white border border-slate-200 rounded-lg text-center text-xs shrink-0" />
+                <input type="text" id="addItmName_${bIdx}" placeholder="새 항목 이름" class="flex-1 min-w-[90px] p-1.5 bg-white border border-slate-200 rounded-lg text-xs" />
+                <input type="number" id="addItmPrice_${bIdx}" value="5" min="1" class="w-14 p-1.5 bg-white border border-slate-200 rounded-lg text-center font-jua text-xs text-orange-600 shrink-0" />
+                <button onclick="window.addItemToBooth(${bIdx})" class="tap-btn bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shrink-0">
+                  + 추가
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addNewBooth = async function() {
+      const emoji = document.getElementById("newBoothEmoji").value.trim() || "🎪";
+      const name = document.getElementById("newBoothName").value.trim();
+      const theme = document.getElementById("newBoothTheme").value || "orange";
+      if (!name) {
+        showToast("새 부스 이름을 입력해 주세요.", "error");
+        return;
+      }
+      posConfig.booths.push({
+        id: "booth_" + Date.now(),
+        name,
+        emoji,
+        theme,
+        items: []
+      });
+      document.getElementById("newBoothName").value = "";
+      await persistPosConfig();
+      showToast(`<strong>${escapeHtml(name)}</strong> 부스가 추가되었습니다!`, "success");
+    };
+
+    window.updateBoothField = async function(boothIdx, field, value) {
+      const booth = posConfig.booths[boothIdx];
+      if (!booth) return;
+      const trimmed = String(value || "").trim();
+      if (field === "name" && !trimmed) return;
+      booth[field] = trimmed || (field === "emoji" ? "🎪" : booth[field]);
+      await persistPosConfig();
+    };
+
+    window.moveBooth = async function(boothIdx, dir) {
+      const targetIdx = boothIdx + dir;
+      if (targetIdx < 0 || targetIdx >= posConfig.booths.length) return;
+      const temp = posConfig.booths[boothIdx];
+      posConfig.booths[boothIdx] = posConfig.booths[targetIdx];
+      posConfig.booths[targetIdx] = temp;
+      await persistPosConfig();
+    };
+
+    window.deleteBooth = async function(boothIdx) {
+      const booth = posConfig.booths[boothIdx];
+      if (!booth) return;
+      posConfig.booths.splice(boothIdx, 1);
+      await persistPosConfig();
+      showToast(`<strong>${escapeHtml(booth.name)}</strong> 부스가 삭제되었습니다.`, "info");
+    };
+
+    window.addItemToBooth = async function(boothIdx) {
+      const booth = posConfig.booths[boothIdx];
+      if (!booth) return;
+      const emoji = document.getElementById(`addItmEmoji_${boothIdx}`).value.trim() || "🎁";
+      const name = document.getElementById(`addItmName_${boothIdx}`).value.trim();
+      const price = parseInt(document.getElementById(`addItmPrice_${boothIdx}`).value, 10) || 1;
+      if (!name) {
+        showToast("항목 이름을 입력해 주세요.", "error");
+        return;
+      }
+      if (!Array.isArray(booth.items)) booth.items = [];
+      booth.items.push({
+        id: "itm_" + Date.now(),
+        name,
+        price: Math.max(1, price),
+        emoji
+      });
+      await persistPosConfig();
+      showToast(`<strong>${escapeHtml(name)}</strong> (${price}D) 항목이 추가되었습니다!`, "success");
+    };
+
+    window.updateBoothItem = async function(boothIdx, itemIdx, field, value) {
+      const booth = posConfig.booths[boothIdx];
+      const item = booth?.items?.[itemIdx];
+      if (!item) return;
+      if (field === "price") {
+        const p = parseInt(value, 10);
+        if (!isNaN(p) && p > 0) item.price = p;
+      } else if (field === "name") {
+        const t = String(value || "").trim();
+        if (t) item.name = t;
+      } else if (field === "emoji") {
+        item.emoji = String(value || "").trim() || "🎁";
+      }
+      await persistPosConfig();
+    };
+
+    window.deleteBoothItem = async function(boothIdx, itemIdx) {
+      const booth = posConfig.booths[boothIdx];
+      if (!booth || !booth.items?.[itemIdx]) return;
+      const removed = booth.items.splice(itemIdx, 1)[0];
+      await persistPosConfig();
+      showToast(`<strong>${escapeHtml(removed.name)}</strong> 항목이 삭제되었습니다.`, "info");
+    };
+
+    window.resetPosConfigToDefault = async function() {
+      posConfig = getDefaultPosConfig();
+      posZoneFilter = "ALL";
+      await persistPosConfig();
+      showToast("부스와 항목이 기본값(게임·문구&완구·뷰티&악세사리·매점)으로 초기화되었습니다!", "info");
+    };
+
+    // 교사 이름 모달
+    window.openTeacherModal = function() {
+      document.getElementById("teacherNameInput").value = teacherName === "선생님" ? "" : teacherName;
+      document.getElementById("teacherModal").classList.remove("hidden");
+    };
+    window.closeTeacherModal = function() {
+      document.getElementById("teacherModal").classList.add("hidden");
+    };
+    window.saveTeacherName = function() {
+      teacherName = document.getElementById("teacherNameInput").value.trim() || "선생님";
+      document.getElementById("teacherLabel").textContent = teacherName;
+      closeTeacherModal();
+    };
+
+    // 엑셀(CSV) 내보내기
+    window.exportStudentsCSV = function() {
+      if (students.length === 0) return;
+      const headers = ["고유QR코드", "부서/학년", "반", "학생이름", "보유달란트"];
+      const rows = students.map(s => [
+        `"${s.qrCode || ""}"`, `"${s.department || ""}"`, `"${s.className || ""}"`, `"${s.name || ""}"`, Number(s.points) || 0
+      ]);
+      downloadCsv(headers, rows, `예임교회_학생달란트_QR현황_${new Date().toISOString().slice(0, 10)}.csv`);
+    };
+
+    window.exportTransactionsCSV = function() {
+      if (transactions.length === 0) return;
+      const headers = ["시간", "학생QR", "부서/학년", "학생이름", "내용", "변동달란트", "처리교사"];
+      const rows = transactions.map(t => [
+        `"${t.createdAtMs ? new Date(t.createdAtMs).toLocaleString("ko-KR") : ""}"`,
+        `"${t.studentQr || ""}"`, `"${t.department || ""}"`, `"${t.studentName || ""}"`,
+        `"${(t.reason || "").replace(/"/g, '""')}"`, Number(t.delta) || 0, `"${t.teacher || ""}"`
+      ]);
+      downloadCsv(headers, rows, `예임랜드_달란트_전체거래내역_${new Date().toISOString().slice(0, 10)}.csv`);
+    };
+
+    function downloadCsv(headers, rows, filename) {
+      const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("엑셀(CSV) 파일이 다운로드되었습니다!", "success");
+    }
+
+    // Web Audio API 효과음 (외부 사운드 파일 불필요)
+    window.toggleSound = function() {
+      soundOn = !soundOn;
+      document.getElementById("soundIcon").className = soundOn ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-white/60";
+    };
+
+    function playSound(type) {
+      if (!soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === "tap") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "cash") {
+          // 경쾌한 동전/결제 성공 화음 (C5 -> E5 -> G5 -> C6)
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.12, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.22);
+          });
+        } else if (type === "error") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(180, now);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    }
+
+    // 토스트 알림
+    function showToast(htmlMsg, type = "success", undoTxId = null) {
+      const container = document.getElementById("toastContainer");
+      const div = document.createElement("div");
+      let bg = "bg-slate-800 text-white";
+      if (type === "error") bg = "bg-rose-600 text-white";
+      if (type === "info") bg = "bg-sky-700 text-white";
+
+      div.className = `pointer-events-auto ${bg} px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-2 text-xs sm:text-sm animate-pop`;
+      div.innerHTML = `
+        <span>${htmlMsg}</span>
+        ${undoTxId ? `<button onclick="window.undoTransaction('${undoTxId}'); this.parentElement.remove();" class="shrink-0 bg-white/20 text-amber-200 font-bold px-2.5 py-1 rounded-xl text-xs">되돌리기</button>` : ""}
+      `;
+      container.appendChild(div);
+      setTimeout(() => {
+        if (div.parentElement) div.remove();
+      }, undoTxId ? 4000 : 2600);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeJs(s) {
+      return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initStaticElements();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
