@@ -1082,14 +1082,6 @@ const DEPARTMENTS = [
   '전체', '영유아부', '초등 1학년', '초등 2학년', '초등 3학년', '초등 4학년', '초등 5학년', '초등 6학년', '중등부(졸업)'
 ];
 
-const POINT_RULES = [
-  { key: 'attend', label: '출석', pts: 3, isAttend: true },
-  { key: 'offering', label: '헌금', pts: 3 },
-  { key: 'evangelism', label: '전도', pts: 5 },
-  { key: 'holyweek', label: '홀리위크', pts: 3 },
-  { key: 'holycomplete', label: '홀리위크 완주', pts: 5, special: true }
-];
-
 const DEFAULT_BOOTHS = [
   {
     id: 'b1', name: '게임', emoji: '🎯',
@@ -1239,7 +1231,6 @@ function seedInitialSample() {
     { name: '조민준', dept: '초등 6학년', balance: 45, earned: 50 },
     { name: '윤지호', dept: '초등 3학년', balance: 15, earned: 18 }
   ];
-  const today = getTodayStr();
   samples.forEach((s, idx) => {
     const code = 'YEIM-' + String(state.nextSeq++).padStart(4, '0');
     const st = {
@@ -1576,7 +1567,7 @@ function openHistoryModal(studentId) {
     const attended = hasAttendanceOnDate(st.id, sun);
     return `
       <div class="week-cell ${attended ? 'attended' : ''}" onclick="toggleSundayAttendance('${st.id}', '${sun}')">
-        <div>${formatWeekLabel(sun)}</div>
+        <div>${formatWeekLabel(해)}</div>
         <div style="margin-top:3px;">${attended ? '✅ 출석' : '⬜ 미출석'}</div>
       </div>
     `;
@@ -1654,8 +1645,7 @@ function submitNewStudents() {
   const rawNames = document.getElementById('newStudentNames').value;
   const initPts = Math.max(0, parseInt(document.getElementById('newStudentInitPts').value || '0', 10));
 
-  const names = rawNames.split(/[
-,]+/).map(s => s.trim()).filter(Boolean);
+  const names = rawNames.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
   if (!names.length) {
     showToast('등록할 학생 이름을 입력해주세요.');
     return;
@@ -1884,11 +1874,7 @@ function processPosPayment(student) {
   }
   if (student.balance < total) {
     playBeep(260, 0.2);
-    alert(`❌ 잔액이 부족합니다!
-
-학생: ${student.name} (${student.dept})
-현재 잔액: ${student.balance} D
-결제 금액: ${total} D`);
+    alert(`❌ 잔액이 부족합니다!\n\n학생: ${student.name} (${student.dept})\n현재 잔액: ${student.balance} D\n결제 금액: ${total} D`);
     return;
   }
 
@@ -1910,11 +1896,7 @@ function processPosPayment(student) {
   saveState();
   renderAll();
   playBeep(1040, 0.15);
-  alert(`✅ 결제 완료!
-
-학생: ${student.name} (${student.dept})
-결제 금액: -${total} D
-남은 잔액: ${student.balance} D`);
+  alert(`✅ 결제 완료!\n\n학생: ${student.name} (${student.dept})\n결제 금액: -${total} D\n남은 잔액: ${student.balance} D`);
 }
 
 function payByManualInput() {
@@ -2346,8 +2328,7 @@ function exportCSV() {
   state.students.forEach(s => {
     rows.push([s.code, s.dept, s.name, s.balance, s.earned || 0]);
   });
-  const csv = '﻿' + rows.map(r => r.join(',')).join('
-');
+  const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
