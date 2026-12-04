@@ -1,327 +1,411 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>예임교회학교 달란트 통합시스템</title>
 <style>
   :root {
-    --primary: #4f46e5;
-    --primary-light: #eef2ff;
-    --primary-dark: #3730a3;
-    --secondary: #f59e0b;
-    --secondary-light: #fef3c7;
-    --success: #10b981;
-    --success-light: #d1fae5;
-    --danger: #ef4444;
-    --danger-light: #fee2e2;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --amber: #f59e0b;
+    --amber-dark: #d97706;
+    --amber-light: #fffbeb;
+    --emerald: #10b981;
+    --emerald-dark: #059669;
+    --emerald-light: #ecfdf5;
+    --rose: #f43f5e;
+    --rose-light: #fff1f2;
+    --purple: #8b5cf6;
+    --purple-light: #f5f3ff;
     --bg: #f8fafc;
     --card: #ffffff;
     --text: #0f172a;
-    --text-muted: #64748b;
+    --muted: #64748b;
     --border: #e2e8f0;
-    --radius: 14px;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --radius: 16px;
   }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 84px;
+    padding-bottom: 90px;
   }
+
+  /* Header */
   header {
-    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
     color: white;
-    padding: 14px 16px 10px;
+    padding: 14px 16px 12px;
     position: sticky;
     top: 0;
-    z-index: 100;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.2);
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(30, 58, 138, 0.2);
   }
   .header-top {
+    max-width: 960px;
+    margin: 0 auto;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
     align-items: center;
     gap: 8px;
   }
-  .app-title {
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
+  .brand-badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 900;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    opacity: 0.85;
   }
   .header-actions {
     display: flex;
     gap: 6px;
+    align-items: center;
   }
   .icon-btn {
-    background: rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.16);
     border: 1px solid rgba(255,255,255,0.28);
-    color: white;
+    color: #fff;
+    border-radius: 10px;
     padding: 6px 10px;
-    border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .icon-btn:active { transform: scale(0.96); }
-  .nav-tabs {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    margin-top: 12px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
+
+  /* Nav Tabs */
+  nav.main-tabs {
+    max-width: 960px;
+    margin: 10px auto 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
   }
-  .nav-tabs::-webkit-scrollbar { display: none; }
-  .nav-tab {
-    flex: 1 0 auto;
-    background: rgba(255,255,255,0.14);
-    color: rgba(255,255,255,0.88);
+  .tab-btn {
+    background: rgba(255,255,255,0.12);
     border: none;
-    padding: 8px 12px;
+    color: rgba(255,255,255,0.85);
+    padding: 8px 4px;
     border-radius: 10px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
+    text-align: center;
     transition: all 0.15s;
+    line-height: 1.25;
   }
-  .nav-tab.active {
+  .tab-btn.active {
     background: #ffffff;
-    color: var(--primary);
+    color: #1e3a8a;
     box-shadow: 0 2px 6px rgba(0,0,0,0.12);
   }
-  .container {
+
+  /* Container */
+  main {
     max-width: 960px;
     margin: 0 auto;
     padding: 14px;
   }
-  .section { display: none; }
-  .section.active { display: block; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 
-  .card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 14px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
+  /* Banner */
+  .year-banner {
+    background: linear-gradient(90deg, #fef3c7, #fde68a);
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    padding: 10px 14px;
+    border-radius: 12px;
     margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
   }
-  .toolbar {
+
+  /* Toolbar & Filters */
+  .toolbar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .toolbar-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
   }
   .date-box {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     background: var(--primary-light);
-    color: var(--primary-dark);
-    padding: 7px 11px;
+    border: 1px solid #bfdbfe;
+    padding: 6px 10px;
     border-radius: 10px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+    color: var(--primary-dark);
   }
   .date-box input[type="date"] {
-    border: 1px solid #c7d2fe;
-    background: white;
-    color: var(--primary-dark);
-    font-weight: 700;
+    border: none;
+    background: transparent;
+    font-weight: 800;
+    color: #1e3a8a;
     font-size: 13px;
-    padding: 4px 8px;
-    border-radius: 7px;
-    font-family: inherit;
+    outline: none;
   }
-  .dept-pills {
+  .search-input {
+    flex: 1;
+    min-width: 150px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+
+  .dept-chips {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 10px;
+    padding-bottom: 4px;
+    margin-top: 10px;
     scrollbar-width: none;
   }
-  .dept-pills::-webkit-scrollbar { display: none; }
-  .pill {
-    flex: 0 0 auto;
-    padding: 7px 12px;
+  .dept-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap;
+    padding: 6px 12px;
     border-radius: 999px;
     border: 1px solid var(--border);
-    background: white;
-    color: var(--text-muted);
-    font-size: 13px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
-  .pill.active {
+  .chip.active {
     background: var(--primary);
-    color: white;
+    color: #fff;
     border-color: var(--primary);
   }
-  .search-row {
+
+  .action-strip {
     display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
   }
-  .input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 14px;
-    font-family: inherit;
-    background: white;
-  }
-  .input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
-  }
+
+  /* Buttons */
   .btn {
     border: none;
     border-radius: 10px;
-    padding: 9px 13px;
-    font-size: 13px;
+    padding: 8px 12px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    font-family: inherit;
     transition: transform 0.1s, opacity 0.15s;
   }
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--primary); color: white; }
-  .btn-secondary { background: var(--secondary); color: white; }
-  .btn-success { background: var(--success); color: white; }
-  .btn-danger { background: var(--danger); color: white; }
-  .btn-ghost { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-emerald { background: var(--emerald); color: #fff; }
+  .btn-rose { background: var(--rose); color: #fff; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
 
-  /* Student Card */
-  .student-list {
+  /* Student Grid & Cards */
+  .student-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  @media (min-width: 700px) {
-    .student-list { grid-template-columns: 1fr 1fr; }
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    gap: 12px;
   }
   .student-card {
-    background: white;
+    background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 13px;
-    box-shadow: var(--shadow);
+    padding: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s;
   }
-  .student-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 10px;
+  .student-card.selected {
+    border: 2px solid var(--rose);
+    background: #fffafb;
   }
-  .student-name-wrap {
+  .card-top {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .student-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 900;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
   }
   .student-name {
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 800;
-    color: var(--text);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
   }
-  .edit-name-btn {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    color: #475569;
-    border-radius: 6px;
-    padding: 2px 7px;
+  .mini-badge-btn {
     font-size: 11px;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
     font-weight: 700;
     cursor: pointer;
   }
-  .edit-name-btn:hover { background: #e2e8f0; color: #0f172a; }
-  .badge-dept {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--primary-light);
+  .history-link {
     color: var(--primary);
+    background: var(--primary-light);
   }
-  .badge-code {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-family: monospace;
+  .edit-link {
+    color: #475569;
+    background: #f1f5f9;
+  }
+  .student-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
   }
   .balance-box {
     text-align: right;
+    cursor: pointer;
+    flex-shrink: 0;
   }
   .balance-val {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 900;
-    color: #d97706;
+    color: var(--amber-dark);
   }
   .balance-sub {
     font-size: 11px;
-    color: var(--text-muted);
+    color: var(--muted);
   }
-  .earn-grid {
+
+  .point-buttons {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
+    margin-top: 12px;
   }
-  .earn-btn {
+  .pt-btn {
     border: 1px solid var(--border);
     background: #f8fafc;
-    border-radius: 9px;
+    border-radius: 10px;
     padding: 8px 4px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--text);
     cursor: pointer;
     text-align: center;
-    line-height: 1.25;
+    transition: all 0.12s;
   }
-  .earn-btn span {
-    display: block;
-    font-size: 11px;
-    color: var(--primary);
-    font-weight: 800;
+  .pt-btn:active { transform: scale(0.95); }
+  .pt-btn.attend-done {
+    background: var(--emerald-light);
+    border-color: var(--emerald);
+    color: var(--emerald-dark);
   }
-  .earn-btn:active { background: var(--primary-light); }
-  .earn-btn.attended {
-    background: var(--success-light);
-    border-color: #6ee7b7;
-    color: #065f46;
+  .pt-btn.special {
+    background: var(--amber-light);
+    border-color: #fde68a;
+    color: #92400e;
   }
-  .earn-btn.attended span { color: #047857; }
-  .earn-btn.custom-btn {
-    background: #fefce8;
-    border-color: #fde047;
-    color: #854d0e;
+  .pt-btn.custom {
+    background: var(--purple-light);
+    border-color: #ddd6fe;
+    color: #5b21b6;
   }
-  .earn-btn.custom-btn span { color: #a16207; }
 
-  /* POS */
+  /* Bulk Delete Bar */
+  .bulk-bar {
+    background: var(--rose-light);
+    border: 1px solid #fecdd3;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bulk-bar.show { display: flex; }
+
+  /* POS Layout */
   .pos-layout {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 14px;
   }
-  @media (min-width: 760px) {
-    .pos-layout { grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 760px) {
+    .pos-layout { grid-template-columns: 1fr; }
   }
   .booth-tabs {
     display: flex;
@@ -330,150 +414,218 @@
     padding-bottom: 6px;
     margin-bottom: 10px;
   }
+  .booth-tab {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .booth-tab.active {
+    background: var(--amber);
+    color: #fff;
+    border-color: var(--amber);
+  }
   .item-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
     gap: 8px;
   }
   .pos-item {
+    background: #fff;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 12px 10px;
-    background: white;
     text-align: center;
     cursor: pointer;
     transition: transform 0.1s, border-color 0.15s;
   }
-  .pos-item:active { transform: scale(0.96); border-color: var(--primary); }
-  .pos-item-icon { font-size: 24px; margin-bottom: 4px; }
-  .pos-item-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-  .pos-item-price {
+  .pos-item:active { transform: scale(0.96); border-color: var(--amber); }
+  .pos-item .emoji { font-size: 26px; display: block; margin-bottom: 4px; }
+  .pos-item .name { font-size: 13px; font-weight: 800; }
+  .pos-item .price {
     display: inline-block;
-    background: var(--secondary-light);
-    color: #b45309;
-    font-weight: 800;
-    font-size: 13px;
+    margin-top: 5px;
+    background: var(--amber-light);
+    color: var(--amber-dark);
+    font-weight: 900;
+    font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
   }
+
   .quick-prices {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-top: 10px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    margin-top: 12px;
   }
-  .qprice-btn {
+  .q-price-btn {
     background: #f1f5f9;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 8px 4px;
+    padding: 7px 2px;
+    font-size: 12px;
     font-weight: 800;
-    font-size: 13px;
-    color: var(--text);
     cursor: pointer;
+  }
+  .q-price-btn:active { background: var(--amber-light); }
+
+  .cart-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    position: sticky;
+    top: 112px;
+  }
+  .cart-list {
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 10px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0;
   }
   .cart-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px dashed var(--border);
-    font-size: 14px;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
   }
-  .cart-total {
-    display: flex;
-    justify-content: space-between;
+  .qty-ctrl {
+    display: inline-flex;
     align-items: center;
-    font-size: 18px;
-    font-weight: 900;
-    margin: 12px 0;
-    color: var(--primary);
+    gap: 6px;
+  }
+  .qty-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-weight: 800;
+    cursor: pointer;
   }
 
-  /* QR Cards */
+  /* QR Cards Print Grid */
   .qr-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 12px;
   }
-  .qr-card {
+  .qr-ticket {
+    background: #fff;
     border: 2px dashed #94a3b8;
-    border-radius: 14px;
-    padding: 12px;
-    background: white;
+    border-radius: 16px;
+    padding: 14px;
     text-align: center;
     position: relative;
   }
-  .qr-card-header {
+  .qr-ticket-badge {
+    background: var(--primary);
+    color: #fff;
     font-size: 11px;
     font-weight: 800;
-    color: var(--primary);
-    background: var(--primary-light);
-    padding: 3px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     display: inline-block;
     margin-bottom: 6px;
   }
   .qr-svg-wrap {
-    width: 116px;
-    height: 116px;
+    width: 128px;
+    height: 128px;
     margin: 6px auto;
     padding: 6px;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    background: white;
+    border-radius: 12px;
+    background: #fff;
   }
-  .qr-card-name { font-size: 17px; font-weight: 900; margin-top: 4px; }
-  .qr-card-dept { font-size: 12px; color: var(--text-muted); font-weight: 700; }
-  .qr-card-code { font-size: 11px; font-family: monospace; color: #475569; margin-top: 2px; }
+  .qr-code-id {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+  }
 
-  /* Podium & Rank */
+  /* Kiosk */
+  .kiosk-box {
+    max-width: 520px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  /* Ranking & Podium */
   .podium {
     display: grid;
     grid-template-columns: 1fr 1.15fr 1fr;
     gap: 8px;
     align-items: end;
-    margin: 14px 0;
-    text-align: center;
+    margin: 14px 0 18px;
   }
   .podium-item {
-    border-radius: 12px;
-    padding: 12px 6px;
+    background: #fff;
     border: 1px solid var(--border);
-    background: white;
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
   }
-  .podium-1 { background: linear-gradient(180deg, #fef9c3 0%, #ffffff 100%); border-color: #facc15; padding-top: 18px; }
-  .podium-2 { background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 100%); border-color: #cbd5e1; }
-  .podium-3 { background: linear-gradient(180deg, #ffedd5 0%, #ffffff 100%); border-color: #fdba74; }
-  .rank-row {
+  .podium-item.rank-1 {
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border: 2px solid #f59e0b;
+    padding-top: 18px;
+  }
+  .podium-item.rank-2 {
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border-color: #94a3b8;
+  }
+  .podium-item.rank-3 {
+    background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+    border-color: #fb923c;
+  }
+  .rank-list-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
+    justify-content: space-between;
+    gap: 10px;
   }
 
-  /* Toast */
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    color: white;
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 700;
-    display: none;
-    align-items: center;
-    gap: 12px;
-    z-index: 999;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-    max-width: 92vw;
+  /* 12-week Sunday Attendance Grid */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 0 16px;
   }
-  .toast.show { display: flex; }
+  .week-cell {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    cursor: pointer;
+    background: #f8fafc;
+  }
+  .week-cell.attended {
+    background: var(--emerald-light);
+    border-color: var(--emerald);
+    color: var(--emerald-dark);
+    font-weight: 800;
+  }
 
   /* Modal */
   .modal-backdrop {
@@ -484,1379 +636,11 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 500;
+    z-index: 100;
   }
-  .modal-backdrop.show { display: flex; }
+  .modal-backdrop.open { display: flex; }
   .modal {
-    background: white;
-    border-radius: 16px;
+    background: #fff;
+    border-radius: 20px;
     width: 100%;
-    max-width: 460px;
-    max-height: 88vh;
-    overflow-y: auto;
-    padding: 18px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-  }
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .modal-title { font-size: 17px; font-weight: 800; }
-  .week-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin: 10px 0 14px;
-  }
-  .week-cell {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 4px;
-    text-align: center;
-    font-size: 11px;
-    cursor: pointer;
-    background: #f8fafc;
-  }
-  .week-cell.checked {
-    background: var(--success-light);
-    border-color: var(--success);
-    color: #065f46;
-    font-weight: 800;
-  }
-
-  /* Print */
-  @media print {
-    body { background: white; padding: 0; }
-    header, .no-print, .toast, .modal-backdrop { display: none !important; }
-    .container { max-width: 100%; padding: 0; }
-    .section { display: none !important; }
-    #sec-qr { display: block !important; }
-    .qr-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10mm;
-      padding: 8mm;
-    }
-    .qr-card {
-      break-inside: avoid;
-      border: 1.5px dashed #64748b;
-      padding: 10mm 6mm;
-    }
-  }
-</style>
-</head>
-<body>
-
-<header class="no-print">
-  <div class="header-top">
-    <div class="app-title">⛪ 예임교회학교 달란트 통합시스템</div>
-    <div class="header-actions">
-      <button class="icon-btn" onclick="openBackupModal()">☁️ 동기화·백업</button>
-    </div>
-  </div>
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('manage', this)">1. 적립·관리</button>
-    <button class="nav-tab" onclick="switchTab('pos', this)">2. QR결제 POS</button>
-    <button class="nav-tab" onclick="switchTab('qr', this)">3. QR카드·인쇄</button>
-    <button class="nav-tab" onclick="switchTab('kiosk', this)">4. 잔액키오스크</button>
-    <button class="nav-tab" onclick="switchTab('rank', this)">5. 순위·통계</button>
-  </div>
-</header>
-
-<div class="container">
-
-  <!-- 1. 적립·관리 -->
-  <div id="sec-manage" class="section active">
-    <div id="newYearBanner" class="card" style="display:none; background:#fef3c7; border-color:#f59e0b;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div style="font-size:13px; font-weight:800; color:#92400e;">🎓 새해가 되었습니다! 학생 학년 진급을 진행할까요?</div>
-        <button class="btn btn-secondary btn-sm" onclick="openPromoteModal()">학년 진급 실행</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="toolbar">
-        <div class="date-box">
-          <span>📅 적립 기준일:</span>
-          <input type="date" id="targetDate" onchange="renderStudents()">
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">+ 학생 등록</button>
-          <button class="btn btn-ghost btn-sm" onclick="openPromoteModal()">🎓 학년진급</button>
-          <button class="btn btn-ghost btn-sm" onclick="openBulkDeleteModal()">🗑️ 명단관리</button>
-          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 엑셀저장</button>
-        </div>
-      </div>
-
-      <div class="dept-pills" id="manageDeptPills"></div>
-
-      <div class="search-row">
-        <input type="text" id="studentSearch" class="input" placeholder="학생 이름 또는 고유번호(YEIM-...) 검색" oninput="renderStudents()">
-      </div>
-      <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">
-        💡 같은 날짜에는 <b>출석(+3)</b>이 중복 적립되지 않습니다. 학생 이름 옆 <b>✏️ 수정</b>을 누르면 이름과 부서를 변경할 수 있습니다.
-      </div>
-    </div>
-
-    <div id="studentList" class="student-list"></div>
-  </div>
-
-  <!-- 2. QR결제 POS -->
-  <div id="sec-pos" class="section">
-    <div class="pos-layout">
-      <div class="card">
-        <div class="toolbar">
-          <div style="font-weight:800; font-size:15px;">🎪 달란트 시장 부스</div>
-          <button class="btn btn-ghost btn-sm" onclick="openBoothEditor()">✏️ 부스·항목 편집</button>
-        </div>
-        <div class="booth-tabs" id="posBoothTabs"></div>
-        <div class="item-grid" id="posItemGrid"></div>
-
-        <div style="margin-top:14px; font-size:12px; font-weight:800; color:var(--text-muted);">빠른 금액 추가 (달란트)</div>
-        <div class="quick-prices" id="quickPriceGrid"></div>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:800; font-size:15px; margin-bottom:10px;">🛒 장바구니 & QR 결제</div>
-        <div id="cartList" style="min-height:90px;"></div>
-        <div class="cart-total">
-          <span>총 결제 달란트</span>
-          <span id="cartTotalVal">0 D</span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
-          <button class="btn btn-primary" style="padding:13px; font-size:15px;" onclick="openQrScannerModal('pos')">📷 QR 스캔 결제</button>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="posManualInput" class="input" placeholder="이름 또는 YEIM-0001 직접 입력">
-            <button class="btn btn-success" style="white-space:nowrap;" onclick="payByManualInput()">결제</button>
-          </div>
-          <button class="btn btn-ghost btn-sm" onclick="clearCart()">장바구니 비우기</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. QR카드·인쇄 -->
-  <div id="sec-qr" class="section">
-    <div class="card no-print">
-      <div class="toolbar">
-        <div>
-          <div style="font-weight:800; font-size:15px;">🪪 달란트 시장 개인 QR 이용권</div>
-          <div style="font-size:12px; color:var(--text-muted);">A4 용지 1장에 8장(2×4) 규격으로 인쇄됩니다.</div>
-        </div>
-        <button class="btn btn-primary" onclick="window.print()">🖨️ A4 일괄 인쇄하기</button>
-      </div>
-      <div class="dept-pills" id="qrDeptPills"></div>
-    </div>
-    <div id="qrCardGrid" class="qr-grid"></div>
-  </div>
-
-  <!-- 4. 잔액키오스크 -->
-  <div id="sec-kiosk" class="section">
-    <div class="card" style="text-align:center; padding:24px 16px;">
-      <div style="font-size:36px; margin-bottom:6px;">🏧</div>
-      <div style="font-size:19px; font-weight:900; margin-bottom:4px;">달란트 시장 셀프 잔액 조회</div>
-      <div style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">내 QR 이용권을 스캔하거나 이름·고유번호를 입력해 잔액을 확인하세요!</div>
-      <div style="max-width:380px; margin:0 auto; display:grid; gap:10px;">
-        <button class="btn btn-primary" style="padding:14px; font-size:15px;" onclick="openQrScannerModal('kiosk')">📷 내 QR코드 찍기</button>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="kioskInput" class="input" placeholder="이름 또는 YEIM-0001 입력">
-          <button class="btn btn-secondary" style="white-space:nowrap;" onclick="lookupKiosk()">조회</button>
-        </div>
-      </div>
-      <div id="kioskResult" style="margin-top:18px;"></div>
-    </div>
-  </div>
-
-  <!-- 5. 순위·통계 -->
-  <div id="sec-rank" class="section">
-    <div class="card">
-      <div style="font-weight:800; font-size:15px; margin-bottom:8px;">🏆 누적 달란트 적립 순위</div>
-      <div class="dept-pills" id="rankDeptPills"></div>
-      <div id="podiumBox" class="podium"></div>
-      <div id="rankList"></div>
-    </div>
-
-    <div class="card">
-      <div style="font-weight:800; font-size:15px; margin-bottom:8px;">📊 부서·학년별 현황</div>
-      <div id="deptStatsBox"></div>
-    </div>
-
-    <div class="card">
-      <div style="font-weight:800; font-size:15px; margin-bottom:8px;">🧾 최근 적립·결제 내역 (최근 40건)</div>
-      <div id="recentLogsBox"></div>
-    </div>
-  </div>
-
-</div>
-
-<!-- Toast -->
-<div id="toast" class="toast">
-  <span id="toastMsg"></span>
-  <button id="toastUndoBtn" class="btn btn-secondary btn-sm" style="display:none;" onclick="undoLastAction()">되돌리기</button>
-</div>
-
-<!-- Modal Backdrop -->
-<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-  <div class="modal" id="modalContent"></div>
-</div>
-
-<script>
-const DEPTS = ['전체', '영유아부', '초등 1학년', '초등 2학년', '초등 3학년', '초등 4학년', '초등 5학년', '초등 6학년'];
-const EARN_RULES = [
-  { key: '출석', label: '출석', pts: 3 },
-  { key: '헌금', label: '헌금', pts: 3 },
-  { key: '전도', label: '전도', pts: 5 },
-  { key: '홀리위크', label: '홀리위크', pts: 3 },
-  { key: '홀리위크 완주', label: '홀리위크 완주', pts: 5 }
-];
-
-const DEFAULT_BOOTHS = [
-  {
-    id: 'b_game', name: '게임', icon: '🎮',
-    items: [
-      { id: 'i1', name: '돌려돌려 돌림판', price: 1, icon: '🎡' },
-      { id: 'i2', name: '10초 챌린지', price: 2, icon: '⏱️' },
-      { id: 'i3', name: '추억의 뽑기', price: 3, icon: '🎁' },
-      { id: 'i4', name: '다트/투호 미션', price: 5, icon: '🎯' }
-    ]
-  },
-  {
-    id: 'b_toy', name: '문구&완구', icon: '🧸',
-    items: [
-      { id: 'i5', name: '연필·지우개 세트', price: 3, icon: '✏️' },
-      { id: 'i6', name: '말랑이·피규어', price: 10, icon: '🦄' },
-      { id: 'i7', name: '공책·필통', price: 15, icon: '📒' },
-      { id: 'i8', name: '보드게임·레고', price: 30, icon: '🧩' }
-    ]
-  },
-  {
-    id: 'b_beauty', name: '뷰티&악세사리', icon: '👑',
-    items: [
-      { id: 'i9', name: '스티커·반지', price: 2, icon: '💍' },
-      { id: 'i10', name: '헤어핀·머리띠', price: 5, icon: '🎀' },
-      { id: 'i11', name: '키링·인형', price: 15, icon: '🧸' },
-      { id: 'i12', name: '미니가방·파우치', price: 25, icon: '👜' }
-    ]
-  },
-  {
-    id: 'b_snack', name: '매점', icon: '🍢',
-    items: [
-      { id: 'i13', name: '달고나·과자', price: 3, icon: '🍪' },
-      { id: 'i14', name: '망고 에이드', price: 5, icon: '🍹' },
-      { id: 'i15', name: '꼬치 어묵', price: 5, icon: '🍢' },
-      { id: 'i16', name: '떡볶이·컵라면', price: 10, icon: '🍜' }
-    ]
-  }
-];
-
-const SAMPLE_STUDENTS = [
-  { id: 's1', code: 'YEIM-0001', name: '김하준', dept: '영유아부', balance: 18, earned: 18 },
-  { id: 's2', code: 'YEIM-0002', name: '이서연', dept: '초등 1학년', balance: 24, earned: 24 },
-  { id: 's3', code: 'YEIM-0003', name: '박도윤', dept: '초등 2학년', balance: 31, earned: 31 },
-  { id: 's4', code: 'YEIM-0004', name: '최지우', dept: '초등 3학년', balance: 27, earned: 27 },
-  { id: 's5', code: 'YEIM-0005', name: '정시우', dept: '초등 4학년', balance: 35, earned: 35 },
-  { id: 's6', code: 'YEIM-0006', name: '강하은', dept: '초등 5학년', balance: 29, earned: 29 },
-  { id: 's7', code: 'YEIM-0007', name: '조민준', dept: '초등 6학년', balance: 40, earned: 40 },
-  { id: 's8', code: 'YEIM-0008', name: '윤서아', dept: '초등 3학년', balance: 21, earned: 21 }
-];
-
-let state = {
-  students: [],
-  logs: [],
-  booths: [],
-  firebaseUrl: '',
-  lastPromotedYear: new Date().getFullYear()
-};
-
-let ui = {
-  manageDept: '전체',
-  qrDept: '전체',
-  rankDept: '전체',
-  activeBoothId: 'b_game',
-  cart: [],
-  lastLogId: null,
-  scannerStream: null,
-  scannerTimer: null
-};
-
-function getTodayStr() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem('yeim_talent_v3');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state.students = parsed.students || [];
-      state.logs = parsed.logs || [];
-      state.booths = (parsed.booths && parsed.booths.length) ? parsed.booths : JSON.parse(JSON.stringify(DEFAULT_BOOTHS));
-      state.firebaseUrl = parsed.firebaseUrl || '';
-      state.lastPromotedYear = parsed.lastPromotedYear || new Date().getFullYear();
-    } else {
-      state.students = JSON.parse(JSON.stringify(SAMPLE_STUDENTS));
-      state.booths = JSON.parse(JSON.stringify(DEFAULT_BOOTHS));
-      state.logs = [];
-      saveState(false);
-    }
-  } catch (e) {
-    state.students = JSON.parse(JSON.stringify(SAMPLE_STUDENTS));
-    state.booths = JSON.parse(JSON.stringify(DEFAULT_BOOTHS));
-  }
-}
-
-function saveState(syncRemote = true) {
-  localStorage.setItem('yeim_talent_v3', JSON.stringify(state));
-  if (syncRemote && state.firebaseUrl) {
-    pushFirebase();
-  }
-}
-
-async function pushFirebase() {
-  if (!state.firebaseUrl) return;
-  try {
-    const base = state.firebaseUrl.replace(/\/$/, '');
-    await fetch(`${base}/yeim_talent.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state)
-    });
-  } catch (e) {}
-}
-
-async function pullFirebase() {
-  if (!state.firebaseUrl) return;
-  try {
-    const base = state.firebaseUrl.replace(/\/$/, '');
-    const res = await fetch(`${base}/yeim_talent.json`);
-    const data = await res.json();
-    if (data && Array.isArray(data.students)) {
-      state.students = data.students;
-      state.logs = data.logs || [];
-      if (data.booths && data.booths.length) state.booths = data.booths;
-      localStorage.setItem('yeim_talent_v3', JSON.stringify(state));
-      renderAll();
-    }
-  } catch (e) {}
-}
-
-function playBeep(freq = 880, duration = 0.08) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
-  } catch (e) {}
-}
-
-let toastTimeout = null;
-function showToast(msg, canUndo = false) {
-  const el = document.getElementById('toast');
-  document.getElementById('toastMsg').textContent = msg;
-  document.getElementById('toastUndoBtn').style.display = canUndo ? 'inline-flex' : 'none';
-  el.classList.add('show');
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => { el.classList.remove('show'); }, 3600);
-}
-
-function switchTab(tab, btn) {
-  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById(`sec-${tab}`).classList.add('active');
-  if (tab === 'manage') renderStudents();
-  if (tab === 'pos') renderPos();
-  if (tab === 'qr') renderQrCards();
-  if (tab === 'rank') renderRank();
-}
-
-function renderDeptPills(containerId, currentDept, onSelect) {
-  const box = document.getElementById(containerId);
-  box.innerHTML = DEPTS.map(d => {
-    const count = d === '전체' ? state.students.length : state.students.filter(s => s.dept === d).length;
-    return `<button class="pill ${currentDept === d ? 'active' : ''}" onclick="${onSelect}('${d}')">${d} (${count})</button>`;
-  }).join('');
-}
-
-function setManageDept(d) { ui.manageDept = d; renderStudents(); }
-function setQrDept(d) { ui.qrDept = d; renderQrCards(); }
-function setRankDept(d) { ui.rankDept = d; renderRank(); }
-
-// 동일 날짜 출석 중복 여부 확인 함수 (학생ID + 날짜 기준)
-function hasAttendanceOnDate(studentId, dateStr) {
-  return state.logs.some(l =>
-    l.studentId === studentId &&
-    l.type === 'earn' &&
-    l.reason === '출석' &&
-    l.date === dateStr
-  );
-}
-
-function renderStudents() {
-  renderDeptPills('manageDeptPills', ui.manageDept, 'setManageDept');
-  const targetDate = document.getElementById('targetDate').value || getTodayStr();
-  const q = (document.getElementById('studentSearch').value || '').trim().toLowerCase();
-
-  let list = state.students.filter(s => {
-    const matchDept = ui.manageDept === '전체' || s.dept === ui.manageDept;
-    const matchQ = !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q);
-    return matchDept && matchQ;
-  });
-
-  const container = document.getElementById('studentList');
-  if (!list.length) {
-    container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px;">조건에 맞는 학생이 없습니다.</div>`;
-    return;
-  }
-
-  container.innerHTML = list.map(s => {
-    const attended = hasAttendanceOnDate(s.id, targetDate);
-    const earnButtons = EARN_RULES.map(r => {
-      if (r.key === '출석') {
-        return `<button class="earn-btn ${attended ? 'attended' : ''}" onclick="addPoints('${s.id}', ${r.pts}, '${r.key}')">
-          ${attended ? '✅ 출석완료' : r.label}
-          <span>${attended ? targetDate.slice(5) + ' 완료' : '+' + r.pts + ' D'}</span>
-        </button>`;
-      }
-      return `<button class="earn-btn" onclick="addPoints('${s.id}', ${r.pts}, '${r.key}')">
-        ${r.label}
-        <span>+${r.pts} D</span>
-      </button>`;
-    }).join('');
-
-    return `
-      <div class="student-card">
-        <div class="student-top">
-          <div>
-            <div class="student-name-wrap">
-              <span class="student-name">${escapeHtml(s.name)}</span>
-              <button class="edit-name-btn" onclick="openEditStudentModal('${s.id}')" title="이름·부서 수정">✏️ 수정</button>
-              <span class="badge-dept">${escapeHtml(s.dept)}</span>
-            </div>
-            <div style="margin-top:4px; display:flex; align-items:center; gap:8px;">
-              <span class="badge-code">${escapeHtml(s.code)}</span>
-              <button class="edit-name-btn" style="background:var(--primary-light); color:var(--primary); border-color:#c7d2fe;" onclick="openHistoryModal('${s.id}')">이력보기 ›</button>
-            </div>
-          </div>
-          <div class="balance-box">
-            <div class="balance-val">${s.balance} D</div>
-            <div class="balance-sub">누적 ${s.earned} D</div>
-          </div>
-        </div>
-        <div class="earn-grid">
-          ${earnButtons}
-          <button class="earn-btn custom-btn" onclick="openCustomPointModal('${s.id}')">
-            직접입력
-            <span>± 달란트</span>
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function addPoints(studentId, delta, reason, customDate = null) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-  const dateStr = customDate || document.getElementById('targetDate').value || getTodayStr();
-
-  // 동일 날짜 출석 중복 차단
-  if (reason === '출석' && delta > 0) {
-    if (hasAttendanceOnDate(studentId, dateStr)) {
-      playBeep(320, 0.14);
-      showToast(`⚠️ ${s.name} 학생은 ${dateStr} 출석이 이미 적립되어 중복 체크할 수 없습니다.`, false);
-      return;
-    }
-  }
-
-  s.balance = Math.max(0, s.balance + delta);
-  if (delta > 0) s.earned += delta;
-
-  const log = {
-    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    studentId: s.id,
-    studentName: s.name,
-    dept: s.dept,
-    type: delta >= 0 ? 'earn' : 'spend',
-    delta,
-    reason,
-    date: dateStr,
-    createdAt: new Date().toISOString()
-  };
-  state.logs.unshift(log);
-  ui.lastLogId = log.id;
-  saveState();
-  playBeep(delta >= 0 ? 880 : 520, 0.08);
-  renderStudents();
-  showToast(`${s.name} (${s.dept}) ${reason} ${delta >= 0 ? '+' + delta : delta}D 반영 완료`, true);
-}
-
-function undoLastAction() {
-  if (!ui.lastLogId) return;
-  cancelLog(ui.lastLogId);
-  ui.lastLogId = null;
-  document.getElementById('toast').classList.remove('show');
-}
-
-function cancelLog(logId) {
-  const idx = state.logs.findIndex(l => l.id === logId);
-  if (idx === -1) return;
-  const log = state.logs[idx];
-  const s = state.students.find(x => x.id === log.studentId);
-  if (s) {
-    s.balance = Math.max(0, s.balance - log.delta);
-    if (log.delta > 0) s.earned = Math.max(0, s.earned - log.delta);
-  }
-  state.logs.splice(idx, 1);
-  saveState();
-  renderAll();
-  showToast('내역이 취소되어 달란트가 복구되었습니다.', false);
-}
-
-// 학생 이름 및 부서 수정 모달
-function openEditStudentModal(studentId) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-  const deptOptions = DEPTS.filter(d => d !== '전체').map(d =>
-    `<option value="${d}" ${s.dept === d ? 'selected' : ''}>${d}</option>`
-  ).join('');
-
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">✏️ 학생 정보 수정</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="display:grid; gap:10px;">
-      <div>
-        <label style="font-size:12px; font-weight:700; color:var(--text-muted);">고유번호 (변경불가)</label>
-        <input class="input" value="${escapeHtml(s.code)}" disabled style="background:#f1f5f9; color:#64748b; margin-top:4px;">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:700; color:var(--text-muted);">학생 이름</label>
-        <input id="editStudentNameInput" class="input" value="${escapeHtml(s.name)}" placeholder="이름 입력" style="margin-top:4px;">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:700; color:var(--text-muted);">소속 부서·학년</label>
-        <select id="editStudentDeptInput" class="input" style="margin-top:4px;">${deptOptions}</select>
-      </div>
-      <div style="display:flex; gap:8px; margin-top:6px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="saveStudentEdit('${s.id}')">저장하기</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteSingleStudent('${s.id}')">삭제</button>
-      </div>
-    </div>
-  `);
-  setTimeout(() => {
-    const inp = document.getElementById('editStudentNameInput');
-    if (inp) { inp.focus(); inp.select(); }
-  }, 50);
-}
-
-function saveStudentEdit(studentId) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-  const newName = (document.getElementById('editStudentNameInput').value || '').trim();
-  const newDept = document.getElementById('editStudentDeptInput').value;
-  if (!newName) {
-    alert('학생 이름을 입력해 주세요.');
-    return;
-  }
-  const oldName = s.name;
-  s.name = newName;
-  s.dept = newDept;
-
-  // 기존 거래/출석 로그에도 변경된 이름·부서 동기화
-  state.logs.forEach(l => {
-    if (l.studentId === studentId) {
-      l.studentName = newName;
-      l.dept = newDept;
-    }
-  });
-
-  saveState();
-  closeModal();
-  renderAll();
-  showToast(`✅ '${oldName}' → '${newName} (${newDept})' 수정 완료`, false);
-}
-
-function deleteSingleStudent(studentId) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-  if (!confirm(`'${s.name} (${s.dept})' 학생을 명단에서 삭제할까요?`)) return;
-  state.students = state.students.filter(x => x.id !== studentId);
-  saveState();
-  closeModal();
-  renderAll();
-  showToast(`${s.name} 학생이 삭제되었습니다.`, false);
-}
-
-function openCustomPointModal(studentId) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">✨ ${escapeHtml(s.name)} 직접 입력</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="display:grid; gap:10px;">
-      <div>
-        <label style="font-size:12px; font-weight:700;">달란트 점수 (차감은 - 입력, 예: -5)</label>
-        <input id="customPtsInput" type="number" class="input" placeholder="예: 10 또는 -5" style="margin-top:4px;">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:700;">사유 메모</label>
-        <input id="customReasonInput" class="input" value="특별 보너스" style="margin-top:4px;">
-      </div>
-      <button class="btn btn-primary" onclick="submitCustomPoint('${s.id}')">적용하기</button>
-    </div>
-  `);
-}
-
-function submitCustomPoint(studentId) {
-  const pts = parseInt(document.getElementById('customPtsInput').value, 10);
-  const reason = (document.getElementById('customReasonInput').value || '').trim() || '직접입력';
-  if (isNaN(pts) || pts === 0) {
-    alert('0이 아닌 숫자를 입력해 주세요.');
-    return;
-  }
-  closeModal();
-  addPoints(studentId, pts, reason);
-}
-
-function getNextCode() {
-  let maxNum = 0;
-  state.students.forEach(s => {
-    const m = (s.code || '').match(/YEIM-(\d+)/);
-    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
-  });
-  return 'YEIM-' + String(maxNum + 1).padStart(4, '0');
-}
-
-function openAddStudentModal() {
-  const deptOptions = DEPTS.filter(d => d !== '전체').map(d => `<option value="${d}">${d}</option>`).join('');
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">➕ 학생 개별 / 일괄 등록</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="display:grid; gap:10px;">
-      <div>
-        <label style="font-size:12px; font-weight:700;">소속 부서·학년</label>
-        <select id="newStudentDept" class="input" style="margin-top:4px;">${deptOptions}</select>
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:700;">학생 이름 (여러 명은 줄바꿈이나 쉼표로 구분)</label>
-        <textarea id="newStudentNames" class="input" rows="4" placeholder="김민준&#10;이서윤&#10;박지호" style="margin-top:4px;"></textarea>
-      </div>
-      <button class="btn btn-primary" onclick="submitAddStudents()">등록하기</button>
-    </div>
-  `);
-}
-
-function submitAddStudents() {
-  const dept = document.getElementById('newStudentDept').value;
-  const raw = document.getElementById('newStudentNames').value || '';
-  const names = raw.split(/[
-,]+/).map(x => x.trim()).filter(Boolean);
-  if (!names.length) {
-    alert('등록할 학생 이름을 입력해 주세요.');
-    return;
-  }
-  names.forEach(name => {
-    state.students.push({
-      id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      code: getNextCode(),
-      name,
-      dept,
-      balance: 0,
-      earned: 0
-    });
-  });
-  saveState();
-  closeModal();
-  renderAll();
-  showToast(`${names.length}명의 학생이 등록되었습니다.`, false);
-}
-
-function openHistoryModal(studentId) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-
-  // 최근 12주 일요일 날짜 계산
-  const sundays = [];
-  const d = new Date();
-  d.setDate(d.getDate() - d.getDay());
-  for (let i = 0; i < 12; i++) {
-    const dt = new Date(d);
-    dt.setDate(d.getDate() - i * 7);
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, '0');
-    const day = String(dt.getDate()).padStart(2, '0');
-    sundays.push(`${y}-${m}-${day}`);
-  }
-
-  const weekCells = sundays.map(dt => {
-    const checked = hasAttendanceOnDate(s.id, dt);
-    return `<div class="week-cell ${checked ? 'checked' : ''}" onclick="toggleSundayAttendance('${s.id}', '${dt}')">
-      <div>${dt.slice(5)}</div>
-      <div>${checked ? '✅ 출석' : '미출석'}</div>
-    </div>`;
-  }).join('');
-
-  const sLogs = state.logs.filter(l => l.studentId === s.id).slice(0, 25);
-  const logHtml = sLogs.length ? sLogs.map(l => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
-      <div>
-        <b>${escapeHtml(l.reason)}</b> <span style="color:var(--text-muted);">(${l.date})</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <b style="color:${l.delta >= 0 ? 'var(--primary)' : 'var(--danger)'};">${l.delta >= 0 ? '+' + l.delta : l.delta} D</b>
-        <button class="btn btn-ghost btn-sm" style="padding:2px 6px; font-size:11px;" onclick="cancelLog('${l.id}'); openHistoryModal('${s.id}');">취소</button>
-      </div>
-    </div>
-  `).join('') : '<div style="font-size:12px; color:var(--text-muted); padding:10px 0;">기록된 내역이 없습니다.</div>';
-
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">📋 ${escapeHtml(s.name)} (${escapeHtml(s.dept)})</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="font-size:13px; margin-bottom:10px;">
-      현재 보유: <b style="color:#d97706;">${s.balance} D</b> / 누적 적립: <b>${s.earned} D</b>
-    </div>
-    <div style="font-size:12px; font-weight:800; color:var(--text-muted);">최근 12주 주일 출석 현황 (터치하여 출석 체크/해제)</div>
-    <div class="week-grid">${weekCells}</div>
-    <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:8px;">최근 적립·사용 내역</div>
-    <div>${logHtml}</div>
-  `);
-}
-
-function toggleSundayAttendance(studentId, dateStr) {
-  const existing = state.logs.find(l =>
-    l.studentId === studentId && l.type === 'earn' && l.reason === '출석' && l.date === dateStr
-  );
-  if (existing) {
-    cancelLog(existing.id);
-    openHistoryModal(studentId);
-  } else {
-    addPoints(studentId, 3, '출석', dateStr);
-    openHistoryModal(studentId);
-  }
-}
-
-function openPromoteModal() {
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">🎓 새해 학년 일괄 진급</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
-      초등 1~5학년은 다음 학년으로 진급하고, 초등 6학년은 졸업 처리됩니다.
-    </p>
-    <div style="display:grid; gap:8px;">
-      <label style="font-size:13px; font-weight:700;">
-        <input type="checkbox" id="gradRemoveCheck" checked> 초등 6학년 졸업생 명단에서 제외
-      </label>
-      <label style="font-size:13px; font-weight:700;">
-        <input type="checkbox" id="resetTalentCheck"> 새해 달란트 잔액 0으로 초기화 (미체크 시 이월)
-      </label>
-      <button class="btn btn-primary" style="margin-top:8px;" onclick="executePromotion()">진급 실행하기</button>
-    </div>
-  `);
-}
-
-function executePromotion() {
-  const removeGrad = document.getElementById('gradRemoveCheck').checked;
-  const resetTalent = document.getElementById('resetTalentCheck').checked;
-  const order = ['초등 1학년', '초등 2학년', '초등 3학년', '초등 4학년', '초등 5학년', '초등 6학년'];
-
-  const nextStudents = [];
-  state.students.forEach(s => {
-    const idx = order.indexOf(s.dept);
-    if (idx >= 0 && idx < 5) {
-      s.dept = order[idx + 1];
-      if (resetTalent) { s.balance = 0; s.earned = 0; }
-      nextStudents.push(s);
-    } else if (idx === 5) {
-      if (!removeGrad) {
-        if (resetTalent) { s.balance = 0; s.earned = 0; }
-        nextStudents.push(s);
-      }
-    } else {
-      if (resetTalent) { s.balance = 0; s.earned = 0; }
-      nextStudents.push(s);
-    }
-  });
-  state.students = nextStudents;
-  state.lastPromotedYear = new Date().getFullYear();
-  document.getElementById('newYearBanner').style.display = 'none';
-  saveState();
-  closeModal();
-  renderAll();
-  showToast('🎓 학년 진급이 완료되었습니다!', false);
-}
-
-function openBulkDeleteModal() {
-  const deptOptions = DEPTS.map(d => `<option value="${d}">${d}</option>`).join('');
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">🗑️ 명단 일괄 정리</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="display:grid; gap:10px;">
-      <label style="font-size:12px; font-weight:700;">삭제 대상 부서 선택</label>
-      <select id="bulkDeleteDept" class="input">${deptOptions}</select>
-      <button class="btn btn-danger" onclick="executeBulkDelete()">선택 부서 명단 일괄 삭제</button>
-    </div>
-  `);
-}
-
-function executeBulkDelete() {
-  const target = document.getElementById('bulkDeleteDept').value;
-  if (!confirm(`정말 '${target}' 학생 명단을 모두 삭제하시겠습니까?`)) return;
-  if (target === '전체') {
-    state.students = [];
-  } else {
-    state.students = state.students.filter(s => s.dept !== target);
-  }
-  saveState();
-  closeModal();
-  renderAll();
-  showToast(`'${target}' 명단이 정리되었습니다.`, false);
-}
-
-function exportCSV() {
-  const rows = [['고유번호', '이름', '부서/학년', '현재잔액', '누적적립']];
-  state.students.forEach(s => rows.push([s.code, s.name, s.dept, s.balance, s.earned]));
-  const csv = '﻿' + rows.map(r => r.join(',')).join('
-');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `예임교회학교_달란트현황_${getTodayStr()}.csv`;
-  a.click();
-}
-
-// POS
-function renderPos() {
-  if (!state.booths.find(b => b.id === ui.activeBoothId) && state.booths.length) {
-    ui.activeBoothId = state.booths[0].id;
-  }
-  document.getElementById('posBoothTabs').innerHTML = state.booths.map(b =>
-    `<button class="pill ${b.id === ui.activeBoothId ? 'active' : ''}" onclick="ui.activeBoothId='${b.id}'; renderPos();">${b.icon} ${escapeHtml(b.name)}</button>`
-  ).join('');
-
-  const booth = state.booths.find(b => b.id === ui.activeBoothId);
-  document.getElementById('posItemGrid').innerHTML = booth ? booth.items.map(it => `
-    <div class="pos-item" onclick="addToCart('${escapeHtml(it.name)}', ${it.price})">
-      <div class="pos-item-icon">${it.icon}</div>
-      <div class="pos-item-name">${escapeHtml(it.name)}</div>
-      <div class="pos-item-price">${it.price} D</div>
-    </div>
-  `).join('') : '';
-
-  const quickPrices = [1, 2, 3, 5, 10, 15, 20, 30];
-  document.getElementById('quickPriceGrid').innerHTML = quickPrices.map(p =>
-    `<button class="qprice-btn" onclick="addToCart('${p}달란트 상품', ${p})">+${p}D</button>`
-  ).join('');
-
-  renderCart();
-}
-
-function addToCart(name, price) {
-  const existing = ui.cart.find(c => c.name === name && c.price === price);
-  if (existing) existing.qty += 1;
-  else ui.cart.push({ name, price, qty: 1 });
-  playBeep(760, 0.05);
-  renderCart();
-}
-
-function changeCartQty(idx, delta) {
-  ui.cart[idx].qty += delta;
-  if (ui.cart[idx].qty <= 0) ui.cart.splice(idx, 1);
-  renderCart();
-}
-
-function clearCart() {
-  ui.cart = [];
-  renderCart();
-}
-
-function renderCart() {
-  const box = document.getElementById('cartList');
-  if (!ui.cart.length) {
-    box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:24px 0;">좌측에서 판매할 항목을 선택해 주세요.</div>`;
-    document.getElementById('cartTotalVal').textContent = '0 D';
-    return;
-  }
-  let total = 0;
-  box.innerHTML = ui.cart.map((c, idx) => {
-    total += c.price * c.qty;
-    return `
-      <div class="cart-row">
-        <div><b>${escapeHtml(c.name)}</b> <span style="color:var(--text-muted); font-size:12px;">(${c.price}D × ${c.qty})</span></div>
-        <div style="display:flex; align-items:center; gap:4px;">
-          <button class="btn btn-ghost btn-sm" onclick="changeCartQty(${idx}, -1)">-</button>
-          <span style="min-width:20px; text-align:center; font-weight:700;">${c.qty}</span>
-          <button class="btn btn-ghost btn-sm" onclick="changeCartQty(${idx}, 1)">+</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('cartTotalVal').textContent = `${total} D`;
-}
-
-function findStudentByQuery(q) {
-  const t = (q || '').trim().toLowerCase();
-  if (!t) return null;
-  return state.students.find(s => s.code.toLowerCase() === t) ||
-         state.students.find(s => s.name.toLowerCase() === t) ||
-         state.students.find(s => s.name.toLowerCase().includes(t) || s.code.toLowerCase().includes(t));
-}
-
-function payByManualInput() {
-  const q = document.getElementById('posManualInput').value;
-  const s = findStudentByQuery(q);
-  if (!s) {
-    alert('일치하는 학생을 찾을 수 없습니다.');
-    return;
-  }
-  processPosPayment(s.code);
-}
-
-function processPosPayment(code) {
-  const s = state.students.find(x => x.code.toLowerCase() === (code || '').trim().toLowerCase());
-  if (!s) {
-    alert('등록되지 않은 QR코드입니다: ' + code);
-    return;
-  }
-  const total = ui.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-  if (total <= 0) {
-    alert('장바구니에 상품을 먼저 담아주세요.');
-    return;
-  }
-  if (s.balance < total) {
-    playBeep(260, 0.2);
-    alert(`❌ 잔액 부족!
-${s.name} 학생의 현재 잔액은 ${s.balance}D 입니다. (결제 필요: ${total}D)`);
-    return;
-  }
-  const summary = ui.cart.map(c => `${c.name}×${c.qty}`).join(', ');
-  s.balance -= total;
-  const log = {
-    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    studentId: s.id,
-    studentName: s.name,
-    dept: s.dept,
-    type: 'spend',
-    delta: -total,
-    reason: `시장구매(${summary})`,
-    date: getTodayStr(),
-    createdAt: new Date().toISOString()
-  };
-  state.logs.unshift(log);
-  ui.lastLogId = log.id;
-  ui.cart = [];
-  document.getElementById('posManualInput').value = '';
-  saveState();
-  renderPos();
-  playBeep(1046, 0.14);
-  openModal(`
-    <div style="text-align:center; padding:10px 0;">
-      <div style="font-size:42px;">🎉</div>
-      <div style="font-size:19px; font-weight:900; margin:6px 0;">결제 완료!</div>
-      <div style="font-size:15px; font-weight:700;">${escapeHtml(s.name)} (${escapeHtml(s.dept)})</div>
-      <div style="margin:12px 0; padding:12px; background:var(--primary-light); border-radius:12px;">
-        <div style="font-size:13px; color:var(--text-muted);">차감 달란트: <b style="color:var(--danger);">-${total} D</b></div>
-        <div style="font-size:18px; font-weight:900; color:var(--primary); margin-top:4px;">남은 잔액: ${s.balance} D</div>
-      </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">확인</button>
-    </div>
-  `);
-}
-
-function openBoothEditor() {
-  const booth = state.booths.find(b => b.id === ui.activeBoothId) || state.booths[0];
-  const itemsHtml = booth.items.map((it, i) => `
-    <div style="display:flex; gap:4px; margin-bottom:6px;">
-      <input class="input" style="width:48px; text-align:center; padding:6px;" value="${it.icon}" onchange="updateBoothItem('${booth.id}', ${i}, 'icon', this.value)">
-      <input class="input" style="flex:1; padding:6px;" value="${escapeHtml(it.name)}" onchange="updateBoothItem('${booth.id}', ${i}, 'name', this.value)">
-      <input class="input" type="number" style="width:68px; padding:6px;" value="${it.price}" onchange="updateBoothItem('${booth.id}', ${i}, 'price', parseInt(this.value,10)||1)">
-      <button class="btn btn-danger btn-sm" onclick="removeBoothItem('${booth.id}', ${i})">삭제</button>
-    </div>
-  `).join('');
-
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">✏️ 부스·항목 편집</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="margin-bottom:10px;">
-      <label style="font-size:12px; font-weight:700;">부스 이름 변경</label>
-      <input class="input" value="${escapeHtml(booth.name)}" onchange="boothRename('${booth.id}', this.value)" style="margin-top:4px;">
-    </div>
-    <div style="font-size:12px; font-weight:700; margin-bottom:6px;">판매 항목 (아이콘 / 상품명 / 달란트)</div>
-    ${itemsHtml}
-    <div style="display:flex; gap:6px; margin-top:10px;">
-      <button class="btn btn-primary btn-sm" onclick="addBoothItem('${booth.id}')">+ 항목 추가</button>
-      <button class="btn btn-ghost btn-sm" onclick="resetBooths()">기본값 초기화</button>
-    </div>
-  `);
-}
-
-function boothRename(boothId, name) {
-  const b = state.booths.find(x => x.id === boothId);
-  if (b && name.trim()) { b.name = name.trim(); saveState(); renderPos(); }
-}
-function updateBoothItem(boothId, idx, field, val) {
-  const b = state.booths.find(x => x.id === boothId);
-  if (b && b.items[idx]) { b.items[idx][field] = val; saveState(); renderPos(); }
-}
-function removeBoothItem(boothId, idx) {
-  const b = state.booths.find(x => x.id === boothId);
-  if (b) { b.items.splice(idx, 1); saveState(); renderPos(); openBoothEditor(); }
-}
-function addBoothItem(boothId) {
-  const b = state.booths.find(x => x.id === boothId);
-  if (b) { b.items.push({ id: 'i_' + Date.now(), name: '새 상품', price: 5, icon: '🎁' }); saveState(); renderPos(); openBoothEditor(); }
-}
-function resetBooths() {
-  state.booths = JSON.parse(JSON.stringify(DEFAULT_BOOTHS));
-  saveState(); renderPos(); openBoothEditor();
-}
-
-// QR SVG 생성기 (결정적 패턴 + 파인더 패턴)
-function generateQrSvg(text) {
-  const size = 21;
-  const grid = Array.from({ length: size }, () => Array(size).fill(false));
-  const placeFinder = (r0, c0) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        grid[r0 + r][c0 + c] = (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-      }
-    }
-  };
-  placeFinder(0, 0);
-  placeFinder(0, size - 7);
-  placeFinder(size - 7, 0);
-
-  let hash = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
-      hash ^= (r * 31 + c * 17 + text.charCodeAt((r + c) % text.length));
-      hash = Math.imul(hash, 16777619);
-      grid[r][c] = ((hash >>> 0) % 2) === 0;
-    }
-  }
-  let rects = '';
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
-    }
-  }
-  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" shape-rendering="crispEdges">${rects}</svg>`;
-}
-
-function renderQrCards() {
-  renderDeptPills('qrDeptPills', ui.qrDept, 'setQrDept');
-  const list = state.students.filter(s => ui.qrDept === '전체' || s.dept === ui.qrDept);
-  document.getElementById('qrCardGrid').innerHTML = list.map(s => `
-    <div class="qr-card">
-      <div class="qr-card-header">예임교회학교 달란트 시장 이용권</div>
-      <div class="qr-svg-wrap">${generateQrSvg(s.code)}</div>
-      <div class="qr-card-name">${escapeHtml(s.name)}</div>
-      <div class="qr-card-dept">${escapeHtml(s.dept)}</div>
-      <div class="qr-card-code">${escapeHtml(s.code)}</div>
-      <button class="btn btn-ghost btn-sm no-print" style="margin-top:8px; font-size:11px;" onclick="reissueQr('${s.id}')">🔄 QR 재발급</button>
-    </div>
-  `).join('');
-}
-
-function reissueQr(studentId) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
-  if (!confirm(`${s.name} 학생의 QR 코드를 새로 발급할까요? 기존 코드는 사용 중지됩니다.`)) return;
-  s.code = getNextCode();
-  saveState();
-  renderAll();
-  showToast(`${s.name} 학생의 새 고유번호(${s.code})가 발급되었습니다.`, false);
-}
-
-// QR 스캐너 모달
-function openQrScannerModal(mode) {
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">📷 QR코드 스캔</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="text-align:center;">
-      <video id="qrVideo" playsinline style="width:100%; max-height:260px; border-radius:12px; background:#0f172a;"></video>
-      <div id="qrScanStatus" style="font-size:12px; color:var(--text-muted); margin-top:8px;">카메라에 학생 QR 이용권을 비춰주세요.</div>
-      <div style="margin-top:12px; display:flex; gap:6px;">
-        <input id="scanFallbackCode" class="input" placeholder="직접 입력 (예: YEIM-0001)">
-        <button class="btn btn-primary" onclick="handleScannedCode('${mode}', document.getElementById('scanFallbackCode').value)">확인</button>
-      </div>
-    </div>
-  `);
-  startCameraScanner(mode);
-}
-
-async function startCameraScanner(mode) {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    ui.scannerStream = stream;
-    const video = document.getElementById('qrVideo');
-    if (!video) return;
-    video.srcObject = stream;
-    await video.play();
-    if ('BarcodeDetector' in window) {
-      const detector = new BarcodeDetector({ formats: ['qr_code'] });
-      ui.scannerTimer = setInterval(async () => {
-        try {
-          const codes = await detector.detect(video);
-          if (codes && codes.length) {
-            handleScannedCode(mode, codes[0].rawValue);
-          }
-        } catch (e) {}
-      }, 350);
-    } else {
-      document.getElementById('qrScanStatus').textContent = '이 브라우저는 자동 QR 인식을 지원하지 않아 아래 고유번호 입력을 함께 이용할 수 있습니다.';
-    }
-  } catch (e) {
-    const st = document.getElementById('qrScanStatus');
-    if (st) st.textContent = '카메라 권한이 없거나 PC 환경입니다. 아래에 고유번호(예: YEIM-0001)를 입력해 주세요.';
-  }
-}
-
-function stopCameraScanner() {
-  if (ui.scannerTimer) { clearInterval(ui.scannerTimer); ui.scannerTimer = null; }
-  if (ui.scannerStream) {
-    ui.scannerStream.getTracks().forEach(t => t.stop());
-    ui.scannerStream = null;
-  }
-}
-
-function handleScannedCode(mode, rawCode) {
-  const code = (rawCode || '').trim();
-  if (!code) return;
-  closeModal();
-  if (mode === 'pos') {
-    processPosPayment(code);
-  } else {
-    document.getElementById('kioskInput').value = code;
-    lookupKiosk();
-  }
-}
-
-// Kiosk
-function lookupKiosk() {
-  const q = document.getElementById('kioskInput').value;
-  const s = findStudentByQuery(q);
-  const box = document.getElementById('kioskResult');
-  if (!s) {
-    box.innerHTML = `<div style="color:var(--danger); font-weight:700;">일치하는 학생 정보를 찾을 수 없습니다.</div>`;
-    return;
-  }
-  const recent = state.logs.filter(l => l.studentId === s.id).slice(0, 8);
-  box.innerHTML = `
-    <div style="max-width:420px; margin:0 auto; border:2px solid var(--primary); border-radius:16px; padding:16px; background:var(--primary-light);">
-      <div style="font-size:13px; font-weight:700; color:var(--primary);">${escapeHtml(s.dept)} · ${escapeHtml(s.code)}</div>
-      <div style="font-size:22px; font-weight:900; margin:4px 0;">${escapeHtml(s.name)} 어린이</div>
-      <div style="font-size:32px; font-weight:900; color:#d97706; margin:8px 0;">남은 달란트: ${s.balance} D</div>
-      <div style="font-size:12px; color:var(--text-muted);">지금까지 모은 총 달란트: ${s.earned} D</div>
-      <div style="margin-top:12px; text-align:left; background:white; border-radius:10px; padding:10px;">
-        <div style="font-size:12px; font-weight:800; margin-bottom:6px;">최근 이용 내역</div>
-        ${recent.length ? recent.map(l => `
-          <div style="display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px solid var(--border);">
-            <span>${escapeHtml(l.reason)} (${l.date.slice(5)})</span>
-            <b style="color:${l.delta >= 0 ? 'var(--primary)' : 'var(--danger)'};">${l.delta >= 0 ? '+' + l.delta : l.delta} D</b>
-          </div>
-        `).join('') : '<div style="font-size:12px; color:var(--text-muted);">내역 없음</div>'}
-      </div>
-    </div>
-  `;
-}
-
-// Rank & Stats
-function renderRank() {
-  renderDeptPills('rankDeptPills', ui.rankDept, 'setRankDept');
-  const list = state.students
-    .filter(s => ui.rankDept === '전체' || s.dept === ui.rankDept)
-    .slice()
-    .sort((a, b) => b.earned - a.earned || b.balance - a.balance);
-
-  const top3 = [list[1], list[0], list[2]];
-  const medals = ['🥈 2위', '👑 1위', '🥉 3위'];
-  const classes = ['podium-2', 'podium-1', 'podium-3'];
-  document.getElementById('podiumBox').innerHTML = top3.map((s, idx) => {
-    if (!s) return `<div class="podium-item ${classes[idx]}" style="opacity:0.4;">-</div>`;
-    return `
-      <div class="podium-item ${classes[idx]}">
-        <div style="font-size:12px; font-weight:800;">${medals[idx]}</div>
-        <div style="font-size:16px; font-weight:900; margin:4px 0;">${escapeHtml(s.name)}</div>
-        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(s.dept)}</div>
-        <div style="font-size:15px; font-weight:900; color:var(--primary); margin-top:4px;">${s.earned} D</div>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('rankList').innerHTML = list.map((s, idx) => `
-    <div class="rank-row">
-      <div><b>${idx + 1}위</b> · <b>${escapeHtml(s.name)}</b> <span style="font-size:12px; color:var(--text-muted);">(${escapeHtml(s.dept)})</span></div>
-      <div style="text-align:right;">
-        <b style="color:var(--primary);">누적 ${s.earned} D</b>
-        <span style="font-size:12px; color:var(--text-muted); margin-left:6px;">보유 ${s.balance} D</span>
-      </div>
-    </div>
-  `).join('');
-
-  const deptRows = DEPTS.filter(d => d !== '전체').map(d => {
-    const members = state.students.filter(s => s.dept === d);
-    const totalEarned = members.reduce((acc, s) => acc + s.earned, 0);
-    const totalBal = members.reduce((acc, s) => acc + s.balance, 0);
-    return `
-      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
-        <span><b>${d}</b> (${members.length}명)</span>
-        <span>누적 <b>${totalEarned} D</b> / 잔액 <b style="color:#d97706;">${totalBal} D</b></span>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('deptStatsBox').innerHTML = deptRows;
-
-  const recentLogs = state.logs.slice(0, 40);
-  document.getElementById('recentLogsBox').innerHTML = recentLogs.length ? recentLogs.map(l => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:12px;">
-      <div>
-        <b>${escapeHtml(l.studentName)}</b> (${escapeHtml(l.dept)}) · ${escapeHtml(l.reason)}
-        <div style="color:var(--text-muted); font-size:11px;">${l.date}</div>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <b style="color:${l.delta >= 0 ? 'var(--primary)' : 'var(--danger)'};">${l.delta >= 0 ? '+' + l.delta : l.delta} D</b>
-        <button class="btn btn-ghost btn-sm" style="padding:3px 7px; font-size:11px;" onclick="cancelLog('${l.id}')">취소</button>
-      </div>
-    </div>
-  `).join('') : '<div style="font-size:12px; color:var(--text-muted);">최근 기록이 없습니다.</div>';
-}
-
-// Backup & Sync Modal
-function openBackupModal() {
-  openModal(`
-    <div class="modal-header">
-      <div class="modal-title">☁️ 실시간 동기화 및 데이터 백업</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="display:grid; gap:10px; font-size:13px;">
-      <div>
-        <label style="font-weight:700;">Firebase Realtime Database URL (여러 교사 동시 접속용)</label>
-        <input id="fbUrlInput" class="input" value="${escapeHtml(state.firebaseUrl)}" placeholder="https://your-project.firebaseio.com" style="margin-top:4px;">
-        <div style="display:flex; gap:6px; margin-top:6px;">
-          <button class="btn btn-primary btn-sm" onclick="saveFirebaseUrl()">연결 저장</button>
-          <button class="btn btn-ghost btn-sm" onclick="pullFirebase(); closeModal();">지금 동기화</button>
-        </div>
-      </div>
-      <hr style="border:none; border-top:1px solid var(--border); width:100%;">
-      <div>
-        <div style="font-weight:700; margin-bottom:6px;">파일 백업 및 복원 (JSON)</div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-success btn-sm" onclick="downloadJsonBackup()">💾 백업파일 저장</button>
-          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-            📂 백업 불러오기
-            <input type="file" accept=".json" style="display:none;" onchange="restoreJsonBackup(event)">
-          </label>
-        </div>
-      </div>
-    </div>
-  `);
-}
-
-function saveFirebaseUrl() {
-  state.firebaseUrl = (document.getElementById('fbUrlInput').value || '').trim();
-  saveState();
-  closeModal();
-  showToast('Firebase 동기화 주소가 저장되었습니다.', false);
-}
-
-function downloadJsonBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `예임교회학교_달란트백업_${getTodayStr()}.json`;
-  a.click();
-}
-
-function restoreJsonBackup(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const data = JSON.parse(ev.target.result);
-      if (Array.isArray(data.students)) {
-        state = data;
-        saveState();
-        closeModal();
-        renderAll();
-        showToast('백업 데이터가 복원되었습니다.', false);
-      }
-    } catch (err) {
-      alert('올바른 백업 파일이 아닙니다.');
-    }
-  };
-  reader.readAsText(file);
-}
-
-function openModal(html) {
-  document.getElementById('modalContent').innerHTML = html;
-  document.getElementById('modalBackdrop').classList.add('show');
-}
-
-function closeModal() {
-  stopCameraScanner();
-  document.getElementById('modalBackdrop').classList.remove('show');
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-}
-
-function renderAll() {
-  renderStudents();
-  renderPos();
-  renderQrCards();
-  renderRank();
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadState();
-  document.getElementById('targetDate').value = getTodayStr();
-  if (new Date().getFullYear() > state.lastPromotedYear) {
-    document.getElementById('newYearBanner').style.display = 'block';
-  }
-  renderAll();
-  if (state.firebaseUrl) {
-    pullFirebase();
-    setInterval(pullFirebase, 8000);
-  }
-});
-</script>
-</body>
-</html>
+    max-width: 500
