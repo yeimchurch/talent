@@ -1089,7 +1089,7 @@
       <div class="card stack-sm">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <strong style="font-size:15px;">📊 전체 순위표</strong>
-          <span style="font-size:11px; color:var(--text-muted);">누적 적립순 (동점 시 잔액순)</span>
+          <span style="font-size:11px; color:var(--text-muted);">누적 적립순 (동점 시 공동 순위)</span>
         </div>
         <div id="rankListContainer" class="stack-sm"></div>
       </div>
@@ -2764,27 +2764,50 @@
       const sorted = state.students
         .filter(s => currentRankDept === '전체' || s.dept === currentRankDept)
         .slice()
-        .sort((a, b) => (b.earned || 0) - (a.earned || 0) || b.balance - a.balance);
+        .sort((a, b) => (b.earned || 0) - (a.earned || 0) || b.balance - a.balance || a.name.localeCompare(b.name, 'ko'));
 
-      document.getElementById('rankTotalStudents').textContent = sorted.length;
+      // 동점자 동일 순위(공동 순위) 계산: 누적 적립 달란트(earned)가 같으면 동일 순위 부여
+      let prevEarned = null;
+      let currentRank = 0;
+      const rankedList = sorted.map((st, idx) => {
+        const e = st.earned || 0;
+        if (prevEarned === null || e < prevEarned) {
+          currentRank = idx + 1;
+          prevEarned = e;
+        }
+        return { ...st, rank: currentRank };
+      });
+
+      const rankCountMap = {};
+      rankedList.forEach(item => {
+        rankCountMap[item.rank] = (rankCountMap[item.rank] || 0) + 1;
+      });
+
+      document.getElementById('rankTotalStudents').textContent = rankedList.length;
 
       const podiumEl = document.getElementById('rankPodiumContainer');
       const listEl = document.getElementById('rankListContainer');
 
-      if (!sorted.length) {
+      if (!rankedList.length) {
         podiumEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-sub); font-size:12px;">집계할 학생이 없습니다.</div>`;
         listEl.innerHTML = '';
       } else {
+        const formatRankBadge = (r) => {
+          const isTie = rankCountMap[r] > 1;
+          const prefix = r === 1 ? '👑 ' : r === 2 ? '🥈 ' : r === 3 ? '🥉 ' : '';
+          return `${prefix}${isTie ? '공동 ' : ''}${r}위`;
+        };
+
         const order = [
-          { stu: sorted[1], rank: '🥈 2위', h: '76px', bg: '#F1F5F9' },
-          { stu: sorted[0], rank: '👑 1위', h: '98px', bg: '#FEF3C7' },
-          { stu: sorted[2], rank: '🥉 3위', h: '64px', bg: '#FFEDD5' }
+          { stu: rankedList[1], h: '76px', bg: '#F1F5F9' },
+          { stu: rankedList[0], h: '98px', bg: '#FEF3C7' },
+          { stu: rankedList[2], h: '64px', bg: '#FFEDD5' }
         ];
         podiumEl.innerHTML = `<div class="podium-wrap">` + order.map(o => {
           if (!o.stu) return `<div class="podium-col"></div>`;
           return `
             <div onclick="openStudentDetailModal('${o.stu.id}')" class="podium-col">
-              <span style="font-size:12px; font-weight:800;">${o.rank}</span>
+              <span style="font-size:12px; font-weight:800;">${formatRankBadge(o.stu.rank)}</span>
               <strong style="font-size:15px; margin-top:2px;">${o.stu.name}</strong>
               <span style="font-size:10px; color:var(--text-sub);">${o.stu.dept}</span>
               <div class="podium-block" style="height:${o.h}; background:${o.bg};">
@@ -2795,21 +2818,26 @@
           `;
         }).join('') + `</div>`;
 
-        listEl.innerHTML = sorted.map((st, idx) => `
-          <div onclick="openStudentDetailModal('${st.id}')" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:14px; cursor:pointer;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <strong style="width:30px; text-align:center; color:var(--purple-600); font-size:14px;">${idx + 1}위</strong>
-              <div>
-                <strong style="font-size:14px;">${st.name}</strong>
-                <span style="font-size:11px; color:var(--text-sub); margin-left:4px;">${st.dept}</span>
+        listEl.innerHTML = rankedList.map(st => {
+          const isTie = rankCountMap[st.rank] > 1;
+          const rankText = isTie ? `공동 ${st.rank}위` : `${st.rank}위`;
+          const medalIcon = st.rank === 1 ? '👑 ' : st.rank === 2 ? '🥈 ' : st.rank === 3 ? '🥉 ' : '';
+          return `
+            <div onclick="openStudentDetailModal('${st.id}')" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:14px; cursor:pointer;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <strong style="min-width:56px; text-align:center; color:var(--purple-600); font-size:13px;">${medalIcon}${rankText}</strong>
+                <div>
+                  <strong style="font-size:14px;">${st.name}</strong>
+                  <span style="font-size:11px; color:var(--text-sub); margin-left:4px;">${st.dept}</span>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <strong style="font-size:14px; color:var(--amber-600);">누적 ${st.earned || 0} D</strong>
+                <div style="font-size:10px; color:var(--text-sub);">잔액 ${st.balance} D</div>
               </div>
             </div>
-            <div style="text-align:right;">
-              <strong style="font-size:14px; color:var(--amber-600);">누적 ${st.earned || 0} D</strong>
-              <div style="font-size:10px; color:var(--text-sub);">잔액 ${st.balance} D</div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const depts = DEPARTMENTS.filter(d => d !== '전체');
@@ -2917,11 +2945,22 @@
     }
 
     function handleScannedCode(rawCode) {
-      let norm = rawCode.trim().toUpperCase();
+      let norm = (rawCode || '').trim();
+      if (norm.startsWith('{')) {
+        try {
+          const obj = JSON.parse(norm);
+          norm = (obj.qrCode || obj.code || obj.id || norm).toString().trim();
+        } catch (e) {}
+      }
+      norm = norm.toUpperCase();
       if (/^\d+$/.test(norm)) {
         norm = 'YEIM-' + norm.padStart(4, '0');
       }
-      const st = state.students.find(s => s.code.toUpperCase() === norm || s.name.toUpperCase() === norm);
+      const st = state.students.find(s =>
+        s.code.toUpperCase() === norm ||
+        s.id.toUpperCase() === norm ||
+        s.name.toUpperCase() === norm
+      );
       if (!st) {
         showToast(`일치하는 학생 QR(${norm})을 찾을 수 없습니다.`, 'error');
         return;
@@ -3145,12 +3184,17 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('targetDateInput').value = getTodayStr();
-      loadState();
-      renderAll();
-      if (getFirebaseUrl()) {
-        pullFromFirebase(false);
-        setInterval(() => pullFromFirebase(false), 8000);
+      try {
+        document.getElementById('targetDateInput').value = getTodayStr();
+        loadState();
+        renderAll();
+        if (getFirebaseUrl()) {
+          pullFromFirebase(false);
+          setInterval(() => pullFromFirebase(false), 8000);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('초기화 중 오류가 발생했습니다: ' + err.message);
       }
     });
   </script>
