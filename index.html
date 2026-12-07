@@ -2766,21 +2766,22 @@
         .slice()
         .sort((a, b) => (b.earned || 0) - (a.earned || 0) || b.balance - a.balance || a.name.localeCompare(b.name, 'ko'));
 
-      // 동점자 동일 순위(공동 순위) 계산: 누적 적립 달란트(earned)가 같으면 동일 순위 부여
+      // 조밀 순위(Dense Ranking): 공동 1위 다음 공동 2위, 그 다음 공동 3위 순서로 매김
       let prevEarned = null;
       let currentRank = 0;
-      const rankedList = sorted.map((st, idx) => {
+      const rankedList = sorted.map(st => {
         const e = st.earned || 0;
         if (prevEarned === null || e < prevEarned) {
-          currentRank = idx + 1;
+          currentRank += 1;
           prevEarned = e;
         }
         return { ...st, rank: currentRank };
       });
 
-      const rankCountMap = {};
+      const rankGroups = {};
       rankedList.forEach(item => {
-        rankCountMap[item.rank] = (rankCountMap[item.rank] || 0) + 1;
+        if (!rankGroups[item.rank]) rankGroups[item.rank] = [];
+        rankGroups[item.rank].push(item);
       });
 
       document.getElementById('rankTotalStudents').textContent = rankedList.length;
@@ -2792,40 +2793,46 @@
         podiumEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-sub); font-size:12px;">집계할 학생이 없습니다.</div>`;
         listEl.innerHTML = '';
       } else {
-        const formatRankBadge = (r) => {
-          const isTie = rankCountMap[r] > 1;
-          const prefix = r === 1 ? '👑 ' : r === 2 ? '🥈 ' : r === 3 ? '🥉 ' : '';
-          return `${prefix}${isTie ? '공동 ' : ''}${r}위`;
-        };
+        const buildPodiumSlot = (rankNum, h, bg) => {
+          const grp = rankGroups[rankNum];
+          if (!grp || !grp.length) return `<div class="podium-col"></div>`;
+          const rep = grp[0];
+          const extraCount = grp.length - 1;
+          const isTie = extraCount > 0;
+          const prefix = rankNum === 1 ? '👑 ' : rankNum === 2 ? '🥈 ' : rankNum === 3 ? '🥉 ' : '';
+          const rankLabel = `${prefix}${isTie ? '공동 ' : ''}${rankNum}위`;
+          const nameLabel = isTie ? `${rep.name} 외 ${extraCount}명` : rep.name;
+          const deptLabel = isTie ? `총 ${grp.length}명 동률` : rep.dept;
+          const balLabel = isTie ? `최고 잔액 ${rep.balance}D` : `잔액 ${rep.balance}D`;
 
-        const order = [
-          { stu: rankedList[1], h: '76px', bg: '#F1F5F9' },
-          { stu: rankedList[0], h: '98px', bg: '#FEF3C7' },
-          { stu: rankedList[2], h: '64px', bg: '#FFEDD5' }
-        ];
-        podiumEl.innerHTML = `<div class="podium-wrap">` + order.map(o => {
-          if (!o.stu) return `<div class="podium-col"></div>`;
           return `
-            <div onclick="openStudentDetailModal('${o.stu.id}')" class="podium-col">
-              <span style="font-size:12px; font-weight:800;">${formatRankBadge(o.stu.rank)}</span>
-              <strong style="font-size:15px; margin-top:2px;">${o.stu.name}</strong>
-              <span style="font-size:10px; color:var(--text-sub);">${o.stu.dept}</span>
-              <div class="podium-block" style="height:${o.h}; background:${o.bg};">
-                <strong style="font-size:14px; color:#D97706;">누적 ${o.stu.earned || 0}D</strong>
-                <span style="font-size:10px; color:var(--text-sub);">잔액 ${o.stu.balance}D</span>
+            <div onclick="openStudentDetailModal('${rep.id}')" class="podium-col" title="${grp.map(x => x.name).join(', ')}">
+              <span style="font-size:12px; font-weight:800;">${rankLabel}</span>
+              <strong style="font-size:14px; margin-top:2px; word-break:keep-all;">${nameLabel}</strong>
+              <span style="font-size:10px; color:var(--text-sub);">${deptLabel}</span>
+              <div class="podium-block" style="height:${h}; background:${bg};">
+                <strong style="font-size:14px; color:#D97706;">누적 ${rep.earned || 0}D</strong>
+                <span style="font-size:10px; color:var(--text-sub);">${balLabel}</span>
               </div>
             </div>
           `;
-        }).join('') + `</div>`;
+        };
+
+        podiumEl.innerHTML = `<div class="podium-wrap">` +
+          buildPodiumSlot(2, '76px', '#F1F5F9') +
+          buildPodiumSlot(1, '98px', '#FEF3C7') +
+          buildPodiumSlot(3, '64px', '#FFEDD5') +
+        `</div>`;
 
         listEl.innerHTML = rankedList.map(st => {
-          const isTie = rankCountMap[st.rank] > 1;
+          const grp = rankGroups[st.rank] || [];
+          const isTie = grp.length > 1;
           const rankText = isTie ? `공동 ${st.rank}위` : `${st.rank}위`;
           const medalIcon = st.rank === 1 ? '👑 ' : st.rank === 2 ? '🥈 ' : st.rank === 3 ? '🥉 ' : '';
           return `
             <div onclick="openStudentDetailModal('${st.id}')" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:14px; cursor:pointer;">
               <div style="display:flex; align-items:center; gap:10px;">
-                <strong style="min-width:56px; text-align:center; color:var(--purple-600); font-size:13px;">${medalIcon}${rankText}</strong>
+                <strong style="min-width:60px; text-align:center; color:var(--purple-600); font-size:13px;">${medalIcon}${rankText}</strong>
                 <div>
                   <strong style="font-size:14px;">${st.name}</strong>
                   <span style="font-size:11px; color:var(--text-sub); margin-left:4px;">${st.dept}</span>
