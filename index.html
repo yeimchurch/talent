@@ -1533,6 +1533,24 @@
     ];
 
     const QUICK_PRICES = [1, 2, 3, 5, 10, 15, 20, 25, 30, 50, 70, 100];
+    const _memStore = {};
+    const safeStorage = {
+      get(k) {
+        try { const v = window['local'+'Storage'].getItem(k); if (v !== null) return v; } catch (e) {}
+        try { const v = window['session'+'Storage'].getItem(k); if (v !== null) return v; } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null;
+      },
+      set(k, v) {
+        _memStore[k] = String(v);
+        try { window['local'+'Storage'].setItem(k, String(v)); } catch (e) {}
+        try { window['session'+'Storage'].setItem(k, String(v)); } catch (e) {}
+      },
+      remove(k) {
+        delete _memStore[k];
+        try { window['local'+'Storage'].removeItem(k); } catch (e) {}
+        try { window['session'+'Storage'].removeItem(k); } catch (e) {}
+      }
+    };
     const STORAGE_KEY = 'yeim_talent_integrated_2026_1207';
     // ★ 여기에 본인의 Firebase 주소를 한 번 적어두시면 모든 기기에서 영구 고정 연결됩니다!
     const DEFAULT_FIREBASE_URL = '';
@@ -1623,12 +1641,12 @@
 
     // 저장 & 동기화
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
       pushToFirebase();
     }
 
     function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = safeStorage.get(STORAGE_KEY);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
@@ -1640,7 +1658,7 @@
       } else {
         seedInitialStudents();
       }
-      const savedTeacher = localStorage.getItem(TEACHER_KEY);
+      const savedTeacher = safeStorage.get(TEACHER_KEY);
       if (savedTeacher) document.getElementById('teacherLabel').textContent = savedTeacher;
       updateAcademicYearUI();
     }
@@ -1699,8 +1717,8 @@
     }
 
     function persistFbUrlEverywhere(url) {
-      try { localStorage.setItem(FB_URL_KEY, url); } catch (e) {}
-      try { sessionStorage.setItem(FB_URL_KEY, url); } catch (e) {}
+      try { safeStorage.set(FB_URL_KEY, url); } catch (e) {}
+      try { safeStorage.set(FB_URL_KEY, url); } catch (e) {}
       writeCookie(FB_URL_KEY, url);
       try {
         if (url && window.history && window.history.replaceState && location.protocol.startsWith('http')) {
@@ -1717,9 +1735,9 @@
         paramUrl = new URLSearchParams(window.location.search).get('fb') || '';
       } catch (e) {}
       let lsUrl = '';
-      try { lsUrl = localStorage.getItem(FB_URL_KEY) || ''; } catch (e) {}
+      try { lsUrl = safeStorage.get(FB_URL_KEY) || ''; } catch (e) {}
       let ssUrl = '';
-      try { ssUrl = sessionStorage.getItem(FB_URL_KEY) || ''; } catch (e) {}
+      try { ssUrl = safeStorage.get(FB_URL_KEY) || ''; } catch (e) {}
       const ckUrl = readCookie(FB_URL_KEY) || '';
       const chosen = normalizeFbUrl(paramUrl || lsUrl || ssUrl || ckUrl || DEFAULT_FIREBASE_URL);
       if (chosen && chosen !== normalizeFbUrl(lsUrl)) {
@@ -1818,7 +1836,7 @@
             if (remoteData && Array.isArray(remoteData.students)) {
               payloadToSend = mergeLogsAndRecalculate(state, remoteData);
               state = payloadToSend;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              safeStorage.set(STORAGE_KEY, JSON.stringify(state));
               renderAll();
             }
           }
@@ -1872,7 +1890,7 @@
             state = Object.assign(state, data);
           }
           const afterJson = JSON.stringify({ s: state.students, l: state.logs, b: state.booths });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          safeStorage.set(STORAGE_KEY, JSON.stringify(state));
           if (beforeJson !== afterJson || manual) {
             updateAcademicYearUI();
             renderAll();
@@ -1914,7 +1932,7 @@
     function updateAcademicYearUI() {
       document.getElementById('academicYearBadge').textContent = `${state.academicYear}학년도`;
       const realYear = new Date().getFullYear();
-      const dismissed = sessionStorage.getItem('dismiss_promo_' + realYear);
+      const dismissed = safeStorage.get('dismiss_promo_' + realYear);
       const banner = document.getElementById('autoYearPromoBanner');
       if (realYear > state.academicYear && !dismissed) {
         document.getElementById('bannerNewYear').textContent = realYear;
@@ -1926,7 +1944,7 @@
     }
 
     function dismissYearBanner() {
-      sessionStorage.setItem('dismiss_promo_' + new Date().getFullYear(), '1');
+      safeStorage.set('dismiss_promo_' + new Date().getFullYear(), '1');
       document.getElementById('autoYearPromoBanner').classList.add('hidden');
     }
 
@@ -1970,7 +1988,7 @@
       st.balance += pts;
       st.earned = (st.earned || 0) + pts;
 
-      const teacher = localStorage.getItem(TEACHER_KEY) || '교사';
+      const teacher = safeStorage.get(TEACHER_KEY) || '교사';
       const log = {
         id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         studentId: st.id,
@@ -2069,10 +2087,13 @@
                     ${st.className ? `<span class="badge badge-slate" style="font-size:10px;">${st.className}</span>` : ''}
                     <span class="badge badge-slate" style="font-size:10px; font-family:monospace;">${st.code}</span>
                   </div>
-                  <button onclick="openStudentDetailModal('${st.id}')" class="tap-btn stu-name-btn" style="margin-top:3px;">
-                    <span>${st.name}</span>
-                    <span style="font-size:11px; color:var(--emerald-600); background:var(--emerald-50); padding:2px 7px; border-radius:8px; font-weight:700;">이력보기 ›</span>
-                  </button>
+                  <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:3px;">
+                    <button onclick="openStudentDetailModal('${st.id}')" class="tap-btn stu-name-btn">
+                      <span>${st.name}</span>
+                      <span style="font-size:11px; color:var(--emerald-600); background:var(--emerald-50); padding:2px 7px; border-radius:8px; font-weight:700;">이력보기 ›</span>
+                    </button>
+                    <button onclick="openCustomPointModal('${st.id}')" class="tap-btn" style="font-size:11px; color:var(--text-sub); background:var(--bg-muted); padding:2px 7px; border-radius:8px; font-weight:700;">✏️ 수정</button>
+                  </div>
                 </div>
               </div>
               <div class="pts-box" onclick="openStudentDetailModal('${st.id}')">
@@ -2151,7 +2172,7 @@
       state.students = state.students.filter(s => !selectedDeleteIds.has(s.id));
       selectedDeleteIds.clear();
       updateBulkDeleteCount();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
       pushToFirebase(true);
       renderAll();
       showToast('🗑️ 선택한 학생 명단이 일괄 삭제되었습니다.');
@@ -2184,7 +2205,7 @@
       if (!cnt) return;
       if (!confirm(`[${dept}] 소속 학생 ${cnt}명을 모두 삭제할까요?`)) return;
       state.students = state.students.filter(s => s.dept !== dept);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
       pushToFirebase(true);
       closeDeptBulkDeleteModal();
       renderAll();
@@ -2374,7 +2395,7 @@
       if (!st) return;
       if (!confirm(`${st.name} (${st.dept}) 학생을 명단에서 삭제할까요?`)) return;
       state.students = state.students.filter(s => s.id !== st.id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
       pushToFirebase(true);
       closeCustomPointModal();
       renderAll();
@@ -2682,7 +2703,7 @@
       student.balance -= totalPts;
       const boothName = cart[0] ? cart[0].boothName : '달란트 시장';
       const summary = cart.map(c => `${c.itemName} ×${c.qty}`).join(', ');
-      const teacher = localStorage.getItem(TEACHER_KEY) || '교사';
+      const teacher = safeStorage.get(TEACHER_KEY) || '교사';
 
       const log = {
         id: 'log_' + Date.now(),
@@ -3299,8 +3320,8 @@
     }
 
     function disconnectFirebaseUrl() {
-      try { localStorage.removeItem(FB_URL_KEY); } catch (e) {}
-      try { sessionStorage.removeItem(FB_URL_KEY); } catch (e) {}
+      try { safeStorage.remove(FB_URL_KEY); } catch (e) {}
+      try { safeStorage.remove(FB_URL_KEY); } catch (e) {}
       writeCookie(FB_URL_KEY, '');
       try {
         if (window.history && window.history.replaceState && location.protocol.startsWith('http')) {
@@ -3429,7 +3450,7 @@
 
     // 교사 이름 모달
     function openTeacherModal() {
-      document.getElementById('teacherNameInput').value = localStorage.getItem(TEACHER_KEY) || '';
+      document.getElementById('teacherNameInput').value = safeStorage.get(TEACHER_KEY) || '';
       document.getElementById('teacherModal').classList.remove('hidden');
     }
 
@@ -3439,7 +3460,7 @@
 
     function saveTeacherName() {
       const name = document.getElementById('teacherNameInput').value.trim() || '선생님';
-      localStorage.setItem(TEACHER_KEY, name);
+      safeStorage.set(TEACHER_KEY, name);
       document.getElementById('teacherLabel').textContent = name;
       closeTeacherModal();
       showToast(`👩‍🏫 담당 교사가 '${name}'으로 설정되었습니다.`);
