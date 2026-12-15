@@ -56,7 +56,7 @@
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
       line-height: 1.45;
-      user-select: none;
+      touch-action: manipulation;
       overscroll-behavior-y: contain;
     }
 
@@ -64,6 +64,8 @@
     .hidden { display: none !important; }
 
     .tap-btn {
+      user-select: none;
+      touch-action: manipulation;
       cursor: pointer;
       border: none;
       transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
@@ -744,6 +746,11 @@
 
   <!-- 메인 콘텐츠 -->
   <main class="container">
+    <div id="jsBlockedWarning" style="background:#FFF1F2; border:2px solid #F43F5E; color:#9F1239; border-radius:18px; padding:14px; margin-bottom:12px; font-size:13px; line-height:1.5;">
+      <strong>⚠️ 현재 앱/미리보기 화면에서는 버튼 클릭(자바스크립트)이 차단되어 있습니다!</strong><br>
+      • <strong>해결 방법:</strong> 이 파일을 <strong>GitHub Pages 웹사이트 주소(https://...)</strong>로 올린 뒤 <strong>크롬(Chrome) 또는 사파리(Safari)</strong>로 열어주세요.<br>
+      • 스마트폰 <strong>파일 앱·카톡 미리보기</strong>에서 HTML 파일을 직접 누르면 보안 정책상 버튼이 작동하지 않습니다.
+    </div>
 
     <!-- [탭 1] 달란트 적립 · 주차별 출석 · 명단 일괄삭제 · 학년 진급 -->
     <section id="view-earn" class="stack-md">
@@ -3473,9 +3480,15 @@
       renderRankTab();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    let _appInitialized = false;
+    function initYeimApp() {
+      if (_appInitialized) return;
+      _appInitialized = true;
       try {
-        document.getElementById('targetDateInput').value = getTodayStr();
+        const dtEl = document.getElementById('targetDateInput');
+        const warnEl = document.getElementById('jsBlockedWarning');
+        if (warnEl) warnEl.style.display = 'none';
+        if (dtEl) dtEl.value = getTodayStr();
         loadState();
         renderAll();
         startSyncLoop();
@@ -3489,7 +3502,13 @@
         console.error(err);
         alert('초기화 중 오류가 발생했습니다: ' + err.message);
       }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initYeimApp);
+    } else {
+      initYeimApp();
+    }
   </script>
 </body>
 </html>
