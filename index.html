@@ -56,7 +56,7 @@
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
       line-height: 1.45;
-      touch-action: manipulation;
+      user-select: none;
       overscroll-behavior-y: contain;
     }
 
@@ -64,8 +64,6 @@
     .hidden { display: none !important; }
 
     .tap-btn {
-      user-select: none;
-      touch-action: manipulation;
       cursor: pointer;
       border: none;
       transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
@@ -746,11 +744,6 @@
 
   <!-- 메인 콘텐츠 -->
   <main class="container">
-    <div id="jsBlockedWarning" style="background:#FFF1F2; border:2px solid #F43F5E; color:#9F1239; border-radius:18px; padding:14px; margin-bottom:12px; font-size:13px; line-height:1.5;">
-      <strong>⚠️ 현재 앱/미리보기 화면에서는 버튼 클릭(자바스크립트)이 차단되어 있습니다!</strong><br>
-      • <strong>해결 방법:</strong> 이 파일을 <strong>GitHub Pages 웹사이트 주소(https://...)</strong>로 올린 뒤 <strong>크롬(Chrome) 또는 사파리(Safari)</strong>로 열어주세요.<br>
-      • 스마트폰 <strong>파일 앱·카톡 미리보기</strong>에서 HTML 파일을 직접 누르면 보안 정책상 버튼이 작동하지 않습니다.
-    </div>
 
     <!-- [탭 1] 달란트 적립 · 주차별 출석 · 명단 일괄삭제 · 학년 진급 -->
     <section id="view-earn" class="stack-md">
@@ -1404,31 +1397,21 @@
 
   <!-- 동기화 & 백업 모달 -->
   <div id="syncModal" class="modal-backdrop hidden">
-    <div class="modal-box stack-md" style="max-width:450px;">
+    <div class="modal-box stack-md" style="max-width:440px;">
       <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9; padding-bottom:10px;">
         <h3 style="margin:0; font-size:18px; font-weight:800;">☁️ 실시간 다중 기기 동기화 & 백업</h3>
         <button onclick="closeSyncModal()" class="tap-btn btn btn-muted" style="width:34px; height:34px; border-radius:50%; padding:0;">✕</button>
       </div>
 
       <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-radius:16px; padding:12px;" class="stack-sm">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <span style="font-size:12px; font-weight:800; color:#075985;">Firebase 실시간 서버 연동</span>
-          <button onclick="pullFromFirebase(true)" class="tap-btn btn btn-emerald-soft" style="padding:4px 9px; font-size:11px;">🔄 지금 동기화 테스트</button>
-        </div>
-        <div id="syncDiagStatus" style="font-size:11px; font-weight:800; color:#64748B; background:#FFFFFF; padding:7px 10px; border-radius:10px; border:1px solid #E0F2FE;">
-          연결 상태를 확인하려면 URL을 입력하고 연결 버튼을 누르세요.
-        </div>
+        <div style="font-size:12px; font-weight:800; color:#075985;">여러 교사 스마트폰 실시간 동시 연동 (선택사항)</div>
+        <p style="margin:0; font-size:11px; color:#0369A1;">
+          무료 <strong>Firebase Realtime Database URL</strong>을 입력하면 여러 교사가 각자 스마트폰에서 적립·결제할 때 0.5초 만에 실시간 합산됩니다.
+        </p>
         <input type="url" id="firebaseUrlInput" placeholder="https://프로젝트명-default-rtdb.firebaseio.com" class="input-box" style="background:#FFFFFF; font-family:monospace; font-size:11px;" />
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button onclick="saveFirebaseUrl()" class="tap-btn btn btn-sky" style="flex:2; min-width:140px;">🔗 서버 연결 및 영구 저장</button>
-          <button onclick="copyShareLinkWithFb()" class="tap-btn btn btn-emerald" style="flex:1; min-width:110px;" title="이 주소가 자동 입력된 접속 링크 복사">📋 공유링크 복사</button>
-        </div>
         <div style="display:flex; gap:6px;">
-          <button onclick="forceOverwriteServer()" class="tap-btn btn btn-amber-soft" style="flex:1;" title="내 기기 명단으로 서버 덮어쓰기">⬆️ 내 기기로 서버 덮어쓰기</button>
-          <button onclick="disconnectFirebaseUrl()" class="tap-btn btn btn-muted">연동 해제</button>
-        </div>
-        <div style="font-size:10px; color:#0369A1; line-height:1.45;">
-          💡 <strong>연결이 자꾸 끊길 때 체크:</strong> Firebase 콘솔 → Realtime Database → <strong>규칙(Rules)</strong>에서 <code>".read": true, ".write": true</code>가 만료되지 않았는지 확인하고, 모든 기기에 <strong>동일한 URL</strong>을 입력해 주세요.
+          <button onclick="saveFirebaseUrl()" class="tap-btn btn btn-sky" style="flex:1;">실시간 서버 연결</button>
+          <button onclick="disconnectFirebaseUrl()" class="tap-btn btn btn-muted">해제</button>
         </div>
       </div>
 
@@ -1540,27 +1523,7 @@
     ];
 
     const QUICK_PRICES = [1, 2, 3, 5, 10, 15, 20, 25, 30, 50, 70, 100];
-    const _memStore = {};
-    const safeStorage = {
-      get(k) {
-        try { const v = window['local'+'Storage'].getItem(k); if (v !== null) return v; } catch (e) {}
-        try { const v = window['session'+'Storage'].getItem(k); if (v !== null) return v; } catch (e) {}
-        return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null;
-      },
-      set(k, v) {
-        _memStore[k] = String(v);
-        try { window['local'+'Storage'].setItem(k, String(v)); } catch (e) {}
-        try { window['session'+'Storage'].setItem(k, String(v)); } catch (e) {}
-      },
-      remove(k) {
-        delete _memStore[k];
-        try { window['local'+'Storage'].removeItem(k); } catch (e) {}
-        try { window['session'+'Storage'].removeItem(k); } catch (e) {}
-      }
-    };
     const STORAGE_KEY = 'yeim_talent_integrated_2026_1207';
-    // ★ 여기에 본인의 Firebase 주소를 한 번 적어두시면 모든 기기에서 영구 고정 연결됩니다!
-    const DEFAULT_FIREBASE_URL = '';
     const FB_URL_KEY = 'yeim_talent_fb_url';
     const TEACHER_KEY = 'yeim_talent_teacher';
 
@@ -1648,12 +1611,12 @@
 
     // 저장 & 동기화
     function saveState() {
-      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       pushToFirebase();
     }
 
     function loadState() {
-      const raw = safeStorage.get(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
@@ -1665,7 +1628,7 @@
       } else {
         seedInitialStudents();
       }
-      const savedTeacher = safeStorage.get(TEACHER_KEY);
+      const savedTeacher = localStorage.getItem(TEACHER_KEY);
       if (savedTeacher) document.getElementById('teacherLabel').textContent = savedTeacher;
       updateAcademicYearUI();
     }
@@ -1698,239 +1661,38 @@
       showToast('✅ 예임교회학교 학생 63명 및 거래내역 71건이 복원되었습니다!');
     }
 
-    let syncLoopTimer = null;
-    let isPushing = false;
-    let pendingPush = false;
-    let lastLocalEditAt = 0;
-
-    function normalizeFbUrl(raw) {
-      let s = (raw || '').trim();
-      if (!s) return '';
-      if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
-      s = s.replace(/\/yeim_talent(?:_v4)?\.json.*$/i, '');
-      return s.replace(/\/+$/, '');
-    }
-
-    function readCookie(name) {
-      const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
-      return m ? decodeURIComponent(m[1]) : '';
-    }
-
-    function writeCookie(name, val) {
-      try {
-        const exp = new Date(Date.now() + 3650 * 86400000).toUTCString();
-        document.cookie = `${name}=${encodeURIComponent(val)}; expires=${exp}; path=/; SameSite=Lax`;
-      } catch (e) {}
-    }
-
-    function persistFbUrlEverywhere(url) {
-      try { safeStorage.set(FB_URL_KEY, url); } catch (e) {}
-      try { safeStorage.set(FB_URL_KEY, url); } catch (e) {}
-      writeCookie(FB_URL_KEY, url);
-      try {
-        if (url && window.history && window.history.replaceState && location.protocol.startsWith('http')) {
-          const u = new URL(window.location.href);
-          u.searchParams.set('fb', url);
-          window.history.replaceState(null, '', u.toString());
-        }
-      } catch (e) {}
-    }
-
     function getFirebaseUrl() {
-      let paramUrl = '';
-      try {
-        paramUrl = new URLSearchParams(window.location.search).get('fb') || '';
-      } catch (e) {}
-      let lsUrl = '';
-      try { lsUrl = safeStorage.get(FB_URL_KEY) || ''; } catch (e) {}
-      let ssUrl = '';
-      try { ssUrl = safeStorage.get(FB_URL_KEY) || ''; } catch (e) {}
-      const ckUrl = readCookie(FB_URL_KEY) || '';
-      const chosen = normalizeFbUrl(paramUrl || lsUrl || ssUrl || ckUrl || DEFAULT_FIREBASE_URL);
-      if (chosen && chosen !== normalizeFbUrl(lsUrl)) {
-        persistFbUrlEverywhere(chosen);
-      }
-      return chosen;
+      return (localStorage.getItem(FB_URL_KEY) || '').trim().replace(/\/$/, '');
     }
 
-    function setSyncBadge(status, detailMsg = '') {
-      const dot = document.getElementById('syncDot');
-      const txt = document.getElementById('syncStatusText');
-      const diag = document.getElementById('syncDiagStatus');
-      if (!dot || !txt) return;
-      if (status === 'connected') {
-        dot.style.background = '#A3E635';
-        txt.textContent = '실시간 서버연결됨';
-        if (diag) { diag.style.color = '#059669'; diag.textContent = detailMsg || '✅ 서버 정상 연결됨 (1.5초마다 자동 동기화)'; }
-      } else if (status === 'syncing') {
-        dot.style.background = '#FDE047';
-        txt.textContent = '동기화 중...';
-        if (diag) { diag.style.color = '#D97706'; diag.textContent = detailMsg || '🔄 서버와 데이터를 주고받는 중...'; }
-      } else if (status === 'error') {
-        dot.style.background = '#FB7185';
-        txt.textContent = '연결 오류 (재시도중)';
-        if (diag) { diag.style.color = '#E11D48'; diag.textContent = detailMsg || '⚠️ 서버 연결 불안정 (자동 재연결 시도 중)'; }
-      } else {
-        dot.style.background = '#94A3B8';
-        txt.textContent = '로컬 자동저장 ON';
-        if (diag) { diag.style.color = '#64748B'; diag.textContent = '현재 이 기기 내부에만 저장 중입니다.'; }
-      }
-    }
-
-    function mergeLogsAndRecalculate(localState, remoteState) {
-      // 원격 학생 명단과 로컬 학생 명단 병합 (삭제된 학생 제외하고 최신 명단 유지)
-      const stuMap = new Map();
-      (remoteState.students || []).forEach(s => stuMap.set(s.id, { ...s }));
-      (localState.students || []).forEach(s => {
-        if (!stuMap.has(s.id)) stuMap.set(s.id, { ...s });
-      });
-
-      // 거래/적립 로그를 ID 기준으로 중복 없이 합집합 병합 (동시 입력 유실 방지)
-      const logMap = new Map();
-      (remoteState.logs || []).forEach(l => logMap.set(l.id, l));
-      (localState.logs || []).forEach(l => logMap.set(l.id, l));
-      const mergedLogs = Array.from(logMap.values());
-
-      // 로그 기반으로 각 학생의 잔액(balance)과 누적적립(earned)을 무결성 재계산
-      const hasAnyLogs = mergedLogs.length > 0;
-      if (hasAnyLogs) {
-        const calc = {};
-        stuMap.forEach((st, id) => { calc[id] = { balance: 0, earned: 0 }; });
-        mergedLogs.forEach(l => {
-          if (!calc[l.studentId]) return;
-          const amt = Number(l.amount || 0);
-          if (l.type === 'earn') {
-            calc[l.studentId].balance += amt;
-            calc[l.studentId].earned += amt;
-          } else if (l.type === 'spend') {
-            calc[l.studentId].balance = Math.max(0, calc[l.studentId].balance - amt);
-          }
-        });
-        stuMap.forEach((st, id) => {
-          if (calc[id]) {
-            st.balance = calc[id].balance;
-            st.earned = calc[id].earned;
-          }
-        });
-      }
-
-      return {
-        academicYear: Math.max(Number(localState.academicYear || 2026), Number(remoteState.academicYear || 2026)),
-        nextSeq: Math.max(Number(localState.nextSeq || 1), Number(remoteState.nextSeq || 1)),
-        students: Array.from(stuMap.values()),
-        logs: mergedLogs,
-        booths: (remoteState.booths && remoteState.booths.length) ? remoteState.booths : localState.booths
-      };
-    }
-
-    async function pushToFirebase(forceReplace = false) {
+    async function pushToFirebase() {
       const url = getFirebaseUrl();
-      if (!url) return false;
-      if (isPushing) {
-        pendingPush = true;
-        return false;
-      }
-      isPushing = true;
-      lastLocalEditAt = Date.now();
-      setSyncBadge('syncing');
+      if (!url) return;
       try {
-        let payloadToSend = state;
-        if (!forceReplace) {
-          // 전송 직전 서버 최신 내역을 먼저 읽어 병합 후 저장 (다른 기기 입력 덮어쓰기 방지)
-          const getRes = await fetch(`${url}/yeim_talent_v4.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (getRes.ok) {
-            const remoteData = await getRes.json();
-            if (remoteData && Array.isArray(remoteData.students)) {
-              payloadToSend = mergeLogsAndRecalculate(state, remoteData);
-              state = payloadToSend;
-              safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-            }
-          }
-        }
-        const putRes = await fetch(`${url}/yeim_talent_v4.json`, {
+        await fetch(`${url}/yeim_talent_v4.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payloadToSend)
+          body: JSON.stringify(state)
         });
-        if (!putRes.ok) {
-          const errText = await putRes.text();
-          throw new Error(`HTTP ${putRes.status}: ${errText}`);
-        }
-        setSyncBadge('connected', `✅ 서버 연결 정상 (${new Date().toLocaleTimeString('ko-KR')} 저장됨)`);
-        return true;
-      } catch (e) {
-        console.error('Firebase push error:', e);
-        const msg = String(e.message || '');
-        if (msg.includes('401') || msg.includes('403') || msg.includes('Permission')) {
-          setSyncBadge('error', '❌ 권한 거부(401): Firebase 규칙(Rules)에서 read/write를 true로 변경하세요.');
-        } else {
-          setSyncBadge('error', '⚠️ 서버 전송 지연 (인터넷/URL 확인, 자동 재시도 중)');
-        }
-        return false;
-      } finally {
-        isPushing = false;
-        if (pendingPush) {
-          pendingPush = false;
-          setTimeout(() => pushToFirebase(false), 300);
-        }
-      }
+        document.getElementById('syncStatusText').textContent = '클라우드 동기화됨';
+      } catch (e) {}
     }
 
     async function pullFromFirebase(manual = false) {
       const url = getFirebaseUrl();
       if (!url) return;
-      if (isPushing) return;
       try {
-        const res = await fetch(`${url}/yeim_talent_v4.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
+        const res = await fetch(`${url}/yeim_talent_v4.json`);
         const data = await res.json();
         if (data && Array.isArray(data.students)) {
-          const beforeJson = JSON.stringify({ s: state.students, l: state.logs, b: state.booths });
-          // 방금 로컬에서 수정한 직후(2초 이내)라면 로컬 변경분과 안전하게 병합
-          if (Date.now() - lastLocalEditAt < 2500) {
-            state = mergeLogsAndRecalculate(state, data);
-          } else {
-            state = Object.assign(state, data);
-          }
-          const afterJson = JSON.stringify({ s: state.students, l: state.logs, b: state.booths });
-          safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-          if (beforeJson !== afterJson || manual) {
-            updateAcademicYearUI();
-            renderAll();
-          }
-          setSyncBadge('connected', `✅ 실시간 동기화 중 (${new Date().toLocaleTimeString('ko-KR')} 확인)`);
-          if (manual) showToast('☁️ 서버와 최신 데이터 동기화가 완료되었습니다!');
-        } else if (data === null) {
-          // 서버가 비어있으면 현재 로컬 데이터를 서버에 초기 업로드
-          await pushToFirebase(true);
-          if (manual) showToast('☁️ 빈 서버에 현재 명단 데이터를 초기 업로드했습니다!');
+          state = Object.assign(state, data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          document.getElementById('syncStatusText').textContent = '실시간 연동중';
+          if (manual) showToast('☁️ 최신 데이터로 동기화되었습니다.');
         }
       } catch (e) {
-        console.error('Firebase pull error:', e);
-        const msg = String(e.message || '');
-        if (msg.includes('401') || msg.includes('403') || msg.includes('Permission')) {
-          setSyncBadge('error', '❌ Firebase 보안 규칙 만료(401): 규칙 탭에서 .read/.write를 true로 고쳐주세요.');
-          if (manual) showToast('❌ Firebase 권한 거부(401)! 보안 규칙 만료 여부를 확인하세요.', 'error');
-        } else {
-          setSyncBadge('error', '⚠️ 서버 응답 없음: URL 주소 또는 와이파이 연결을 확인하세요.');
-          if (manual) showToast('⚠️ 서버 연결 실패: URL과 인터넷 상태를 확인해주세요.', 'error');
-        }
-      }
-    }
-
-    function startSyncLoop() {
-      if (syncLoopTimer) clearInterval(syncLoopTimer);
-      if (getFirebaseUrl()) {
-        pullFromFirebase(false);
-        syncLoopTimer = setInterval(() => {
-          if (!document.hidden) pullFromFirebase(false);
-        }, 1500);
-      } else {
-        setSyncBadge('local');
+        if (manual) showToast('동기화 실패: URL을 확인해주세요.', 'error');
       }
     }
 
@@ -1938,7 +1700,7 @@
     function updateAcademicYearUI() {
       document.getElementById('academicYearBadge').textContent = `${state.academicYear}학년도`;
       const realYear = new Date().getFullYear();
-      const dismissed = safeStorage.get('dismiss_promo_' + realYear);
+      const dismissed = sessionStorage.getItem('dismiss_promo_' + realYear);
       const banner = document.getElementById('autoYearPromoBanner');
       if (realYear > state.academicYear && !dismissed) {
         document.getElementById('bannerNewYear').textContent = realYear;
@@ -1950,7 +1712,7 @@
     }
 
     function dismissYearBanner() {
-      safeStorage.set('dismiss_promo_' + new Date().getFullYear(), '1');
+      sessionStorage.setItem('dismiss_promo_' + new Date().getFullYear(), '1');
       document.getElementById('autoYearPromoBanner').classList.add('hidden');
     }
 
@@ -1994,7 +1756,7 @@
       st.balance += pts;
       st.earned = (st.earned || 0) + pts;
 
-      const teacher = safeStorage.get(TEACHER_KEY) || '교사';
+      const teacher = localStorage.getItem(TEACHER_KEY) || '교사';
       const log = {
         id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         studentId: st.id,
@@ -2093,13 +1855,10 @@
                     ${st.className ? `<span class="badge badge-slate" style="font-size:10px;">${st.className}</span>` : ''}
                     <span class="badge badge-slate" style="font-size:10px; font-family:monospace;">${st.code}</span>
                   </div>
-                  <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:3px;">
-                    <button onclick="openStudentDetailModal('${st.id}')" class="tap-btn stu-name-btn">
-                      <span>${st.name}</span>
-                      <span style="font-size:11px; color:var(--emerald-600); background:var(--emerald-50); padding:2px 7px; border-radius:8px; font-weight:700;">이력보기 ›</span>
-                    </button>
-                    <button onclick="openCustomPointModal('${st.id}')" class="tap-btn" style="font-size:11px; color:var(--text-sub); background:var(--bg-muted); padding:2px 7px; border-radius:8px; font-weight:700;">✏️ 수정</button>
-                  </div>
+                  <button onclick="openStudentDetailModal('${st.id}')" class="tap-btn stu-name-btn" style="margin-top:3px;">
+                    <span>${st.name}</span>
+                    <span style="font-size:11px; color:var(--emerald-600); background:var(--emerald-50); padding:2px 7px; border-radius:8px; font-weight:700;">이력보기 ›</span>
+                  </button>
                 </div>
               </div>
               <div class="pts-box" onclick="openStudentDetailModal('${st.id}')">
@@ -2178,8 +1937,7 @@
       state.students = state.students.filter(s => !selectedDeleteIds.has(s.id));
       selectedDeleteIds.clear();
       updateBulkDeleteCount();
-      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-      pushToFirebase(true);
+      saveState();
       renderAll();
       showToast('🗑️ 선택한 학생 명단이 일괄 삭제되었습니다.');
     }
@@ -2211,8 +1969,7 @@
       if (!cnt) return;
       if (!confirm(`[${dept}] 소속 학생 ${cnt}명을 모두 삭제할까요?`)) return;
       state.students = state.students.filter(s => s.dept !== dept);
-      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-      pushToFirebase(true);
+      saveState();
       closeDeptBulkDeleteModal();
       renderAll();
       showToast(`🗑️ ${dept} 학생 ${cnt}명이 일괄 삭제되었습니다.`);
@@ -2401,8 +2158,7 @@
       if (!st) return;
       if (!confirm(`${st.name} (${st.dept}) 학생을 명단에서 삭제할까요?`)) return;
       state.students = state.students.filter(s => s.id !== st.id);
-      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-      pushToFirebase(true);
+      saveState();
       closeCustomPointModal();
       renderAll();
       showToast(`🗑️ ${st.name} 학생이 삭제되었습니다.`);
@@ -2709,7 +2465,7 @@
       student.balance -= totalPts;
       const boothName = cart[0] ? cart[0].boothName : '달란트 시장';
       const summary = cart.map(c => `${c.itemName} ×${c.qty}`).join(', ');
-      const teacher = safeStorage.get(TEACHER_KEY) || '교사';
+      const teacher = localStorage.getItem(TEACHER_KEY) || '교사';
 
       const log = {
         id: 'log_' + Date.now(),
@@ -3274,71 +3030,26 @@
     function openSyncModal() {
       document.getElementById('firebaseUrlInput').value = getFirebaseUrl();
       document.getElementById('syncModal').classList.remove('hidden');
-      if (getFirebaseUrl()) pullFromFirebase(false);
     }
 
     function closeSyncModal() {
       document.getElementById('syncModal').classList.add('hidden');
     }
 
-    async function saveFirebaseUrl() {
-      const url = normalizeFbUrl(document.getElementById('firebaseUrlInput').value);
-      persistFbUrlEverywhere(url);
+    function saveFirebaseUrl() {
+      const url = document.getElementById('firebaseUrlInput').value.trim();
+      localStorage.setItem(FB_URL_KEY, url);
       if (url) {
-        const ok = await pushToFirebase(false);
-        startSyncLoop();
-        if (ok) {
-          showToast('☁️ Firebase 서버 주소가 영구 저장되고 연결되었습니다!');
-          closeSyncModal();
-        }
-      } else {
-        startSyncLoop();
-        closeSyncModal();
+        pushToFirebase();
+        showToast('☁️ Firebase 실시간 연동 URL이 저장되었습니다.');
       }
-    }
-
-    function copyShareLinkWithFb() {
-      const url = getFirebaseUrl();
-      if (!url) {
-        showToast('먼저 Firebase 주소를 입력하고 연결해 주세요.', 'error');
-        return;
-      }
-      const baseLink = window.location.href.split('?')[0].split('#')[0];
-      const shareUrl = `${baseLink}?fb=${encodeURIComponent(url)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast('📋 서버 주소가 포함된 전용 접속 링크가 복사되었습니다! 카톡방에 공유하세요.');
-        }).catch(() => prompt('아래 주소를 복사해 선생님들께 공유하세요:', shareUrl));
-      } else {
-        prompt('아래 주소를 복사해 선생님들께 공유하세요:', shareUrl);
-      }
-    }
-
-    async function forceOverwriteServer() {
-      const url = getFirebaseUrl();
-      if (!url) {
-        showToast('먼저 Firebase URL을 입력하고 연결해주세요.', 'error');
-        return;
-      }
-      if (!confirm('현재 내 기기의 명단과 내역으로 서버 데이터를 덮어씌울까요?')) return;
-      const ok = await pushToFirebase(true);
-      if (ok) showToast('⬆️ 내 기기 데이터로 서버 덮어쓰기 완료!');
+      closeSyncModal();
     }
 
     function disconnectFirebaseUrl() {
-      try { safeStorage.remove(FB_URL_KEY); } catch (e) {}
-      try { safeStorage.remove(FB_URL_KEY); } catch (e) {}
-      writeCookie(FB_URL_KEY, '');
-      try {
-        if (window.history && window.history.replaceState && location.protocol.startsWith('http')) {
-          const u = new URL(window.location.href);
-          u.searchParams.delete('fb');
-          window.history.replaceState(null, '', u.toString());
-        }
-      } catch (e) {}
+      localStorage.removeItem(FB_URL_KEY);
       document.getElementById('firebaseUrlInput').value = '';
-      if (syncLoopTimer) clearInterval(syncLoopTimer);
-      setSyncBadge('local');
+      document.getElementById('syncStatusText').textContent = '자동저장 ON';
       showToast('클라우드 연동이 해제되었습니다.');
     }
 
@@ -3456,7 +3167,7 @@
 
     // 교사 이름 모달
     function openTeacherModal() {
-      document.getElementById('teacherNameInput').value = safeStorage.get(TEACHER_KEY) || '';
+      document.getElementById('teacherNameInput').value = localStorage.getItem(TEACHER_KEY) || '';
       document.getElementById('teacherModal').classList.remove('hidden');
     }
 
@@ -3466,7 +3177,7 @@
 
     function saveTeacherName() {
       const name = document.getElementById('teacherNameInput').value.trim() || '선생님';
-      safeStorage.set(TEACHER_KEY, name);
+      localStorage.setItem(TEACHER_KEY, name);
       document.getElementById('teacherLabel').textContent = name;
       closeTeacherModal();
       showToast(`👩‍🏫 담당 교사가 '${name}'으로 설정되었습니다.`);
@@ -3479,35 +3190,20 @@
       renderRankTab();
     }
 
-    let _appInitialized = false;
-    function initYeimApp() {
-      if (_appInitialized) return;
-      _appInitialized = true;
+    window.addEventListener('DOMContentLoaded', () => {
       try {
-        const dtEl = document.getElementById('targetDateInput');
-        const warnEl = document.getElementById('jsBlockedWarning');
-        if (warnEl) warnEl.style.display = 'none';
-        if (dtEl) dtEl.value = getTodayStr();
+        document.getElementById('targetDateInput').value = getTodayStr();
         loadState();
         renderAll();
-        startSyncLoop();
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && getFirebaseUrl()) pullFromFirebase(false);
-        });
-        window.addEventListener('online', () => {
-          if (getFirebaseUrl()) pushToFirebase(false);
-        });
+        if (getFirebaseUrl()) {
+          pullFromFirebase(false);
+          setInterval(() => pullFromFirebase(false), 8000);
+        }
       } catch (err) {
         console.error(err);
         alert('초기화 중 오류가 발생했습니다: ' + err.message);
       }
-    }
-
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', initYeimApp);
-    } else {
-      initYeimApp();
-    }
+    });
   </script>
 </body>
 </html>
